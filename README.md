@@ -66,11 +66,11 @@ curve without placing anything.
   displayed yield.
 - **Orders are recorded, not executed.** No broker, no settlement.
 - **Yields are the Treasury's end-of-day par curve, treated as indicative,** like
-  a bank's daily rate sheet, not a live quote. 
+  a bank's daily rate sheet, not a live quote.
 - **Each order stores the curve and the yield that priced it,** so history
   shows what the user agreed to even after Treasury revises a day.
 - **Estimated interest is simple interest**:
-  `amount × yield × years(term)` the label says "estimated".
+  `amount × yield × years(term)`. The label says "estimated".
 - **Rates are stale after 3 New York business days.** A business day is a
   weekday; there's no holiday calendar, and 3 days absorbs a holiday next to a
   weekend. Orders against stale rates are refused.
