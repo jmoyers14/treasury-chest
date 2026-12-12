@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { marketDateOf, monthsBetween, yearMonthOf } from "./dates.ts";
+import {
+  businessDaysBetween,
+  marketDateOf,
+  monthsBetween,
+  yearMonthOf,
+} from "./dates.ts";
 
 describe("marketDateOf", () => {
   it("is New York's date, not UTC's, on New Year's Eve", () => {
@@ -45,5 +50,30 @@ describe("monthsBetween", () => {
     expect(
       monthsBetween({ year: 2027, month: 1 }, { year: 2026, month: 12 }),
     ).toEqual([]);
+  });
+});
+
+describe("businessDaysBetween", () => {
+  it("is 1 from a Friday to the next Monday", () => {
+    expect(businessDaysBetween("2026-12-11", "2026-12-14")).toBe(1);
+  });
+
+  it("counts only weekdays across a weekend", () => {
+    // Wednesday to the next Tuesday: Thu, Fri, Mon, Tue.
+    expect(businessDaysBetween("2026-12-09", "2026-12-15")).toBe(4);
+  });
+
+  it("is 0 on the same day and when through is earlier", () => {
+    expect(businessDaysBetween("2026-12-11", "2026-12-11")).toBe(0);
+    expect(businessDaysBetween("2026-12-14", "2026-12-11")).toBe(0);
+  });
+
+  it("is 0 from a Friday to the Sunday after it", () => {
+    expect(businessDaysBetween("2026-12-11", "2026-12-13")).toBe(0);
+  });
+
+  it("crosses a month and a daylight-saving change", () => {
+    // Friday Oct 30 to Monday Nov 2, 2026 (US clocks change on Nov 1).
+    expect(businessDaysBetween("2026-10-30", "2026-11-02")).toBe(1);
   });
 });
