@@ -34,7 +34,7 @@ describe("CurveService", () => {
 
     expect(latest).toMatchObject({
       asOf: "2026-12-11",
-      fetchedAt: "2026-12-01T15:00:00.000Z",
+      fetchedAt: "2026-12-14T15:00:00.000Z",
       source: "treasury_par_daily",
     });
     expect(latest?.points.map((point) => point.term)).toEqual([

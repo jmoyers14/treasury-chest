@@ -76,7 +76,7 @@ describe("IngestionService.run", () => {
     const container = buildTestContainer();
     await runIngestion(container, new FixtureCurveSource({ "2026": DECEMBER }));
     const original = curveServiceIn(container).latest();
-    const revisedAt = new Date("2026-12-12T15:00:00Z");
+    const revisedAt = new Date("2026-12-15T15:00:00Z");
 
     const summary = await runIngestion(
       container,

@@ -9,7 +9,9 @@ import { FixedClock } from "./FixedClock.ts";
 import { FixtureCurveSource } from "./FixtureCurveSource.ts";
 import { RecordingLogger } from "./RecordingLogger.ts";
 
-export const TEST_NOW = new Date("2026-12-01T15:00:00Z");
+// A Monday after every fixture day (latest: Friday 2026-12-11), so rate
+// staleness checks see a past asOf, and "Friday's rates on a Monday" is the default.
+export const TEST_NOW = new Date("2026-12-14T15:00:00Z");
 
 /**
  * The real container on an in-memory database, with only the ports swapped.
