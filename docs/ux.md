@@ -288,9 +288,10 @@ When `orders.place` returns `CONFLICT`, the latest curve comes back in `data.cur
 3. Otherwise, the ticket shows a panel (`pending-soft` background,
    `pending-ink` text, 6px radius) in place of the **Indicative yield**,
    **Estimated interest** and note block and the **Place order** button. The
-   panel already states the new yield, and swapping it in, rather than adding
-   it below, keeps the ticket's height about the same, so order history
-   doesn't move:
+   panel already states the new yield. It sits in the same space: the block
+   it covers stays laid out underneath, invisible and inert, so the ticket
+   never gets shorter (it grows only if the panel is the taller of the two)
+   and order history doesn't move:
 
 ```
 ┌──────────────────────────────────────────────┐

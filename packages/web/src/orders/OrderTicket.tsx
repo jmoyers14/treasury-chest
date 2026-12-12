@@ -70,6 +70,7 @@ export const OrderTicket = ({
         }
       : null;
   const isLocked = !curve;
+  const isConfirming = outcome?.kind === "staleQuote" && draft !== null;
 
   const editAmount = (text: string) => {
     setAmountText(formatDollarText(text));
@@ -142,17 +143,15 @@ export const OrderTicket = ({
           </div>
         </div>
 
-        {/* The panel takes the quote's place, not a new row, so the ticket
-            keeps its height and order history doesn't move. It states the
-            new yield itself. */}
-        {outcome?.kind === "staleQuote" && draft ? (
-          <StaleQuotePanel
-            quoted={outcome.quoted}
-            current={draft}
-            onCancel={dismiss}
-          />
-        ) : (
-          <>
+        {/* The panel takes the quote's place, not a new row. The quote stays
+            laid out underneath, invisible and inert, so the ticket never
+            gets shorter and order history doesn't move. The panel states
+            the new yield itself. */}
+        <div className="grid">
+          <div
+            inert={isConfirming}
+            className={`col-start-1 row-start-1 flex flex-col gap-4 ${isConfirming ? "invisible" : ""}`}
+          >
             <Quote curve={curve} term={term} amountCents={amountCents} />
             <button
               type="submit"
@@ -161,8 +160,15 @@ export const OrderTicket = ({
             >
               {isPending ? "Placing order…" : "Place order"}
             </button>
-          </>
-        )}
+          </div>
+          {outcome?.kind === "staleQuote" && draft && (
+            <StaleQuotePanel
+              quoted={outcome.quoted}
+              current={draft}
+              onCancel={dismiss}
+            />
+          )}
+        </div>
       </form>
 
       <TicketLine
@@ -226,7 +232,7 @@ const StaleQuotePanel = ({
 }) => (
   <div
     role="alert"
-    className="flex flex-col gap-2.5 rounded-control bg-pending-soft p-3 text-pending-ink"
+    className="col-start-1 row-start-1 flex flex-col gap-2.5 rounded-control bg-pending-soft p-3 text-pending-ink"
   >
     <p className="font-semibold">
       Rates updated: {current.term} is now {formatBps(current.yieldBps)}.
