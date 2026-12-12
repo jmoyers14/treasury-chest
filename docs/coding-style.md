@@ -98,6 +98,11 @@ sentence, fix the design before naming it.
   web never invents its own.
 - Dates are `YYYY-MM-DD` strings and timestamps are UTC ISO strings. "Today"
   comes from the injected `Clock`, never from `new Date()` inside a service.
+- **Date helpers live in `common/src/dates.ts`** (for example `yearMonthOf`,
+  `monthsBetween` and `marketDateOf`), with their own tests. That includes
+  calendar math, month ranges and New York market dates. Don't write them as
+  private functions inside a service or component. The web and the API share
+  one tested implementation.
 
 ## Dependency injection
 
