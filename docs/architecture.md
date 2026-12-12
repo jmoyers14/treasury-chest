@@ -246,7 +246,7 @@ place with rules of its own.
 | `CurveService` | `latest()`, `onOrBefore(date)` (the latest snapshot on or before a date, for overlays), `bySnapshotId(snapshotId)` (the exact curve that priced an order; stretch) | `curves` router |
 | `IngestionService` | `run()`: fetch, validate, store new or revised snapshots; returns a summary | startup, `npm run ingest`, `curves.refresh` |
 | `OrderService` | `place(userId, input)`, `list(userId)` | `orders` router |
-| `AuthService` | `ensureDemoUser()`, `login({ email, password })` (checks the password, returns `{ user, token }`), `userIdFor(token)` (the session's user id, or `null`), `byId(userId)` | startup, the `auth` router, `resolveUserId` |
+| `AuthService` | `ensureDemoUser()`, `register({ email, password })` (creates the user, returns `{ user, token }`; called by the `auth` router), `login({ email, password })` (checks the password, returns `{ user, token }`), `userIdFor(token)` (the session's user id, or `null`), `byId(userId)` | startup, the `auth` router, `resolveUserId` |
 
 ### Rules (carried over from deep-bench)
 
@@ -566,16 +566,16 @@ expired or tampered token or a user that no longer exists (deleting
 turns `null` into `UNAUTHORIZED`. Every order query is filtered by that user
 id in the repository.
 
-**One service owns every auth rule.** `AuthService` holds the password check,
-the token's signing and expiry, and the user-exists check, so neither the
-router nor `resolveUserId` composes rules: `auth.login` calls
-`authService.login` and sets the cookie, and `resolveUserId` calls
-`authService.userIdFor`. JWT signing and scrypt hashing are private methods
+**One service owns every auth rule.** `AuthService` holds registration, the
+password check, the token's signing and expiry, and the user-exists check, so
+neither the router nor `resolveUserId` composes rules: `auth.register` and
+`auth.login` call `authService.register` and `authService.login` and set the
+cookie, and `resolveUserId` calls `authService.userIdFor`. JWT signing and scrypt hashing are private methods
 of `AuthServiceImpl`.
 
 **Details:**
 
-- `auth.login`, `auth.logout` and `auth.me`.
+- `auth.register`, `auth.login`, `auth.logout` and `auth.me`.
 - Passwords hashed with `scrypt` from `node:crypto`, stored as
   `scrypt$<saltB64>$<hashB64>`, and compared with `timingSafeEqual`.
 - A JWT (HS256, via `jose`, 8h expiry) in an **httpOnly** cookie:
@@ -589,7 +589,16 @@ of `AuthServiceImpl`.
 - `auth.logout` is public, so an expired session can still sign out.
 - Routers never touch Fastify: the context carries a `sessionCookie` with
   `set(token)` and `clear()`.
-- There's no registration screen; the demo user is enough for the review.
+- `auth.register` is public and validates with `registerInput` from `common`
+  (a well-formed email, a password of at least 8 characters), the same schema
+  the Create account form checks before it submits. `authService.register`
+  hashes the password and issues the token with the same private methods
+  `login` uses, then the router sets the cookie exactly as `auth.login` does,
+  so a new user lands signed in. An email that already has a user, in any
+  case (the column is `COLLATE NOCASE`), throws `EmailTakenError` →
+  `CONFLICT` "An account with that email already exists." This tells a caller
+  which emails are registered, which `auth.login` is careful not to; it's
+  accepted for the demo and noted in the README.
 - `server.ts` builds the Fastify server without listening, so the router
   tests drive it with `inject()` and check the real `Set-Cookie` headers.
   Expiry and the deleted-user case are tested through
@@ -606,6 +615,7 @@ of `AuthServiceImpl`.
 | `curves.refresh` | mutation | runs ingestion, returns its summary |
 | `orders.place` | mutation | protected |
 | `orders.list` | query | protected |
+| `auth.register({ email, password })` | mutation | public; creates the user and sets the session cookie; `BAD_REQUEST` for a malformed email or a password under 8 characters; `CONFLICT` "An account with that email already exists." (`EmailTakenError`) |
 | `auth.login({ email, password })` | mutation | sets the session cookie; `UNAUTHORIZED` "Invalid email or password" on failure |
 | `auth.logout` | mutation | clears the session cookie |
 | `auth.me` | query | protected; `{ email }` |
@@ -675,7 +685,6 @@ Each of these is listed with its reason in the README:
 - real execution, fills and settlement
 - live or intraday quotes (no free official source exists)
 - multiple banks or roles
-- registration
 - refresh tokens and CSRF tokens
 - rate limiting
 - a scheduler

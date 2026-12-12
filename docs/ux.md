@@ -18,9 +18,13 @@ sit on one screen with no navigation and no scrolling at 1280px wide.
 ## Flow
 
 ```
-Sign in ──(login chunk)──► Desk: curve · new order · order history
-   ▲                              │
-   └────────── Sign out ──────────┘
+Sign in ◄──► Create account
+   │               │
+   └───────┬───────┘
+           ▼
+         Desk: curve · new order · order history
+           │
+           └── Sign out ──► Sign in
 ```
 
 The app opens on Sign in; a signed-in reload goes straight to the Desk.
@@ -46,13 +50,54 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
 
 - Centered column, 380px max, on `bg-app`.
 - **Use demo** fills both fields; it doesn't submit. The demo credentials are
-  always shown: there is no registration and the reviewer needs them.
+  always shown: the reviewer needs them, and they skip creating an account.
 - **Sign in** calls `auth.login`; while pending it reads "Signing in…" and is
   disabled. A rejected login shows one red line, "Invalid email or password",
   above the button. Any other failure (the API is down, a network error) shows
   "Couldn't sign in. Try again." in the same place, so a server problem never
   reads as a wrong password. Editing either field clears the line.
 - Enter in either field submits.
+- A **Create an account** link (`text-link`, 13px, centered) under the Sign in
+  button switches the same card to Create account. Switching back to Sign in
+  focuses its email field; the first load doesn't steal focus.
+
+## Create account
+
+```
+                    [🏛] Treasury Chest
+           ┌──────────────────────────────────┐
+           │ Create account                   │
+           │ Sign up with your email to place │
+           │ indicative orders.               │
+           │ Email     [                    ] │
+           │ ⓘ Enter a valid email address.   │  ← only after a failed try
+           │ Password  [                    ] │
+           │ At least 8 characters.           │  ← muted hint, or the error
+           │ ⓘ Couldn't create account. …     │  ← only for a server/network failure
+           │ [         Create account       ] │
+           │ Already have an account? Sign in │
+           └──────────────────────────────────┘
+```
+
+- The same column, card, fields, `focus-ring` and button as Sign in. The demo
+  account card isn't shown here; it belongs to Sign in.
+- The email field takes focus when the card switches here.
+- **Create account** first validates both fields with `registerInput` from
+  `common` (the schema `auth.register` runs). Each failure is a red 13px line
+  with the alert icon **under its field**:
+  - email: "Enter a valid email address."
+  - password (replacing the muted "At least 8 characters." hint): "Use at
+    least 8 characters."
+- If both are valid it calls `auth.register`; while pending the button reads
+  "Creating account…" and is disabled. Enter in either field submits.
+- A `CONFLICT` (`reason: EmailTakenError`) shows "An account with that email
+  already exists." under the email field. Any other failure shows "Couldn't
+  create account. Try again." above the button, as Sign in does.
+- Editing a field clears its own error and the server's answer.
+- On success the API has set the session cookie, so the app goes straight to
+  the Desk, signed in, with an empty order history.
+- **Already have an account? Sign in** (muted text, `text-link` button)
+  switches back to Sign in.
 
 **Auth states** (no router: the app picks Sign in or the Desk from `auth.me`):
 
