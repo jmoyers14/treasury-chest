@@ -14,7 +14,7 @@ export interface OverlayDefinition {
   strokeDasharray: string;
 }
 
-export const OVERLAYS: OverlayDefinition[] = [
+const OVERLAYS: OverlayDefinition[] = [
   {
     id: "monthAgo",
     label: "1 month ago",
