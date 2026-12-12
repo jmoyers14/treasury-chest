@@ -1,0 +1,120 @@
+/* theme.css: treasury-desk design tokens (Tailwind CSS v4).
+ * Ink-blue primary, slate grays. Light mode only.
+ * UI font: IBM Plex Sans. Numbers: IBM Plex Mono.
+ */
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@theme {
+  --color-*: initial;
+  --color-white: #FFFFFF;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* primary: ink blue (white text passes on 500 at 6.0:1) */
+  --color-primary-50: #F2F7FD;
+  --color-primary-100: #E1ECF9;
+  --color-primary-200: #C0D5F2;
+  --color-primary-300: #8BB2E4;
+  --color-primary-400: #5089D2;
+  --color-primary-500: #2B63AB;
+  --color-primary-600: #22508C;
+  --color-primary-700: #1A3F70;
+  --color-primary-800: #122F54;
+  --color-primary-900: #0C213B;
+
+  /* gray: slate, tinted with the primary hue */
+  --color-gray-50: #F9FAFB;
+  --color-gray-100: #F3F5F6;
+  --color-gray-200: #E5E8EB;
+  --color-gray-300: #CFD3D8;
+  --color-gray-400: #9FA5AD;
+  --color-gray-500: #6E7781;
+  --color-gray-600: #555D68;
+  --color-gray-700: #3F4650;
+  --color-gray-800: #292F38;
+  --color-gray-900: #161B22;
+
+  /* green: positive change / filled */
+  --color-green-50: #F2FDF8;
+  --color-green-100: #E1FAEE;
+  --color-green-200: #BEF3DB;
+  --color-green-300: #88E7BB;
+  --color-green-400: #4CD796;
+  --color-green-500: #27AF70;
+  --color-green-600: #1E8F5A;
+  --color-green-700: #177348;
+  --color-green-800: #105635;
+  --color-green-900: #0B3C25;
+
+  /* red: negative change / rejected / destructive */
+  --color-red-50: #FDF1F2;
+  --color-red-100: #FBDFE1;
+  --color-red-200: #F5BCC0;
+  --color-red-300: #EB848B;
+  --color-red-400: #DD454F;
+  --color-red-500: #B6212A;
+  --color-red-600: #941921;
+  --color-red-700: #77131A;
+  --color-red-800: #590D12;
+  --color-red-900: #3F090C;
+
+  /* amber: pending / warning */
+  --color-amber-50: #FFF9F0;
+  --color-amber-100: #FEF1DC;
+  --color-amber-200: #FDE0B4;
+  --color-amber-300: #FAC576;
+  --color-amber-400: #F3A52F;
+  --color-amber-500: #CB7E0B;
+  --color-amber-600: #A66708;
+  --color-amber-700: #855205;
+  --color-amber-800: #633D03;
+  --color-amber-900: #462A02;
+
+  /* Semantic colors: prefer these in components */
+  --color-app: var(--color-gray-50);
+  --color-card: var(--color-white);
+  --color-line: var(--color-gray-200);
+  --color-field: var(--color-gray-300);
+  --color-divider: var(--color-gray-100);
+  --color-heading: var(--color-gray-900);
+  --color-body: var(--color-gray-700);
+  --color-muted: var(--color-gray-600);
+  --color-action: var(--color-primary-500);
+  --color-action-hover: var(--color-primary-600);
+  --color-link: var(--color-primary-600);
+  --color-focus: var(--color-primary-400);
+  --color-selected: var(--color-primary-100);
+  --color-selected-ink: var(--color-primary-800);
+
+  /* Market direction (text on white) */
+  --color-up: var(--color-green-700);
+  --color-down: var(--color-red-600);
+
+  /* Order status (soft = chip background, ink = chip text) */
+  --color-filled-soft: var(--color-green-100);
+  --color-filled-ink: var(--color-green-800);
+  --color-pending-soft: var(--color-amber-100);
+  --color-pending-ink: var(--color-amber-800);
+  --color-rejected-soft: var(--color-red-100);
+  --color-rejected-ink: var(--color-red-700);
+  --color-danger-fill: var(--color-red-500);
+
+  /* Chart series */
+  --color-series-current: var(--color-primary-500);
+  --color-series-compare: var(--color-gray-400);
+  --color-series-grid: var(--color-gray-100);
+  --color-series-axis: var(--color-gray-500);
+
+  /* Fonts */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Shape: crisp, not rounded */
+  --radius-control: 6px;
+  --radius-card: 8px;
+}
