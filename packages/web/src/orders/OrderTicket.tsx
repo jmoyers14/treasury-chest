@@ -206,9 +206,8 @@ const Quote = ({
       </div>
       {curve && (
         <p className="text-xs text-muted">
-          Simple interest over <span className="font-mono">{term}</span>, on the{" "}
-          <span className="font-mono">{formatMonthDay(curve.asOf)}</span> close.
-          Indicative, not a quote.
+          Simple interest over {term}, on the {formatMonthDay(curve.asOf)}{" "}
+          close. Indicative, not a quote.
         </p>
       )}
     </div>
@@ -230,22 +229,19 @@ const StaleQuotePanel = ({
     className="flex flex-col gap-2.5 rounded-control bg-pending-soft p-3 text-pending-ink"
   >
     <p className="font-semibold">
-      Rates updated: <span className="font-mono">{current.term}</span> is now{" "}
-      <span className="font-mono">{formatBps(current.yieldBps)}</span>. Confirm?
+      Rates updated: {current.term} is now {formatBps(current.yieldBps)}.
+      Confirm?
     </p>
     <p className="text-[13px]">
-      You saw <span className="font-mono">{formatBps(quoted.yieldBps)}</span> on
-      the <span className="font-mono">{formatMonthDay(quoted.asOf)}</span>{" "}
-      curve. The{" "}
-      <span className="font-mono">{formatMarketDate(current.asOf)}</span> close{" "}
+      You saw {formatBps(quoted.yieldBps)} on the {formatMonthDay(quoted.asOf)}{" "}
+      curve. The {formatMarketDate(current.asOf)} close{" "}
       {/* Same market date: Treasury revised the close the user saw. */}
       {quoted.asOf === current.asOf ? "was revised." : "just published."}
     </p>
     <div className="flex gap-2">
       {/* Submits the form, so Confirm goes through the same pending and success states. */}
       <button type="submit" className={`${primaryButtonClass} h-10`}>
-        Confirm at{" "}
-        <span className="font-mono">{formatBps(current.yieldBps)}</span>
+        Confirm at {formatBps(current.yieldBps)}
       </button>
       <button
         type="button"
@@ -299,12 +295,8 @@ const TicketLine = ({
       >
         <Check size={16} className="mt-0.5 flex-none" aria-hidden />
         <span>
-          Order placed:{" "}
-          <span className="font-mono tabular-nums">
-            {order.term} · {formatCents(order.amountCents)} at{" "}
-            {formatBps(order.yieldBps)}
-          </span>
-          .
+          Order placed: {order.term} · {formatCents(order.amountCents)} at{" "}
+          {formatBps(order.yieldBps)}.
         </span>
       </div>
     );

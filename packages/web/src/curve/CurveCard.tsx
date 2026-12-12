@@ -30,13 +30,7 @@ export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
           <h1 className="text-lg font-semibold text-heading">
             Indicative yields
             {state.status === "ready" && (
-              <>
-                : as of{" "}
-                <span className="font-mono font-medium tabular-nums">
-                  {formatMarketDate(state.curve.asOf)}
-                </span>{" "}
-                close
-              </>
+              <>: as of {formatMarketDate(state.curve.asOf)} close</>
             )}
           </h1>
           <p className="mt-1 text-[13px] text-muted">

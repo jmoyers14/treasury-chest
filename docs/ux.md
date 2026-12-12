@@ -143,7 +143,8 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
 ### Curve card
 
 - **Title** (h1, 18px/600): "Indicative yields: as of Dec 11, 2026 close". The
-  date is `asOf` of `curves.latest`, in mono, formatted `MMM D, YYYY`. Under it,
+  date is `asOf` of `curves.latest`, formatted `MMM D, YYYY`, in the title's
+  own font (a date inside a sentence isn't mono). Under it,
   muted 13px: "US Treasury par yield curve, published once per business day
   after the close."
 - **Overlay checkboxes**, top right, both off by default: **1 month ago** and
