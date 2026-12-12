@@ -34,7 +34,7 @@ Screen-level detail (layouts, copy, states) is in `docs/ux.md`.
   separators (`$5,000,000`); the formatters live in `common`, never the web.
 - IBM Plex Sans: headings 600, UI text 400/500. No display or decorative fonts.
 - `rounded-control` (6px) on buttons and inputs, `rounded-card` (8px) on cards.
-  1px borders, no heavy shadows, no pill buttons. Focusable controls use the
+  1px borders, no shadows, no pill buttons. Focusable controls use the
   `focus-ring` utility (`packages/web/src/index.css`).
 - Charts take colors from the series tokens: current curve `series-current`
   (solid), comparisons `series-compare` (dashed), grid `series-grid`, axes
