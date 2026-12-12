@@ -525,9 +525,9 @@ switches on a name, not a status code.
 - Use a new one when the term or amount changes, or after confirming a 409.
 - Clear it after a success.
 
-**`orders.list`:** the current user's orders, newest first. Each carries `term`,
-`amountCents`, `yieldBps`, `status`, `snapshotId`, `asOf` (from its snapshot),
-`createdAt`, and `estimatedInterestCents`. That last one is computed on read by `common`'s
+**`orders.list`:** the current user's orders, newest first. Each carries `id`,
+`term`, `amountCents`, `yieldBps`, `status`, `snapshotId`, `asOf` (from its
+snapshot), `createdAt`, and `estimatedInterestCents`. That last one is computed on read by `common`'s
 `estimatedInterest`, never stored.
 
 **Estimated interest** is simple interest:
@@ -565,7 +565,7 @@ and nothing else changes.
 |---|---|---|
 | `curves.latest` | query | `Curve \| null` |
 | `curves.onOrBefore({ date })` | query | for overlays (1 month ago, 1 year ago) |
-| `curves.bySnapshotId({ snapshotId })` | query | `Curve`; stretch (step 7): the curve that priced an order |
+| `curves.bySnapshotId({ snapshotId })` | query | `Curve`, or `NOT_FOUND` for an unknown id; stretch (step 7): the curve that priced an order |
 | `curves.refresh` | mutation | runs ingestion, returns its summary |
 | `orders.place` | mutation | protected |
 | `orders.list` | query | protected |
@@ -618,7 +618,7 @@ focus is enough.
 3. Orders: service, router, form, and history, with the must-have tests.
 4. README: quick start, assumptions, design notes, what I cut.
 5. Login chunk.
-6. Polish: overlays, click-to-prefill, the 409 confirm dialog, empty and error
+6. Polish: overlays, click-to-prefill, the 409 confirm, empty and error
    states.
 7. Stretch: click an order to see its snapshot's curve overlaid on today's,
    with the delta in bps.
