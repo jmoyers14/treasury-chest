@@ -1,1 +1,15 @@
 @import "tailwindcss";
+@import "./styles/theme.css";
+
+@layer base {
+  body {
+    background-color: var(--color-app);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+  }
+}
+
+/* Shared so every focusable control gets the same ring (docs/ux.md § Look) */
+@utility focus-ring {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+}

@@ -4,3 +4,5 @@ dist
 data
 docs
 .claude
+# Copied verbatim from the design prompt; keep its values as written
+packages/web/src/styles/theme.css
