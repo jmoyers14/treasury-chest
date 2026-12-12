@@ -1,7 +1,6 @@
+import type { AuthService } from "./services/AuthService/AuthService.ts";
 import type { CurveService } from "./services/CurveService/CurveService.ts";
 import type { IngestionService } from "./services/IngestionService/IngestionService.ts";
-import type { SessionService } from "./services/SessionService/SessionService.ts";
-import type { UserService } from "./services/UserService/UserService.ts";
 
 /** Writes the auth cookie on the response, so routers never touch Fastify. */
 export interface SessionCookie {
@@ -10,8 +9,7 @@ export interface SessionCookie {
 }
 
 export interface Services {
-  userService: UserService;
-  sessionService: SessionService;
+  authService: AuthService;
   curveService: CurveService;
   ingestionService: IngestionService;
 }

@@ -13,8 +13,7 @@ const loginInput = z.object({
 export const authRouter = router({
   login: publicProcedure.input(loginInput).mutation(async ({ ctx, input }) => {
     try {
-      const user = ctx.services.userService.login(input);
-      const token = await ctx.services.sessionService.tokenFor(user.id);
+      const { user, token } = await ctx.services.authService.login(input);
       ctx.sessionCookie.set(token);
       return { email: user.email };
     } catch (error) {
@@ -35,7 +34,7 @@ export const authRouter = router({
   }),
 
   me: protectedProcedure.query(({ ctx }) => {
-    const user = ctx.services.userService.byId(ctx.userId);
+    const user = ctx.services.authService.byId(ctx.userId);
     // resolveUserId only sets ctx.userId for a user that exists.
     if (!user) {
       throw new Error(`No user for a resolved user id: ${ctx.userId}`);

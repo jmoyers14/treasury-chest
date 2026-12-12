@@ -3,19 +3,17 @@ import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify"
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { DependencyContainer } from "tsyringe";
 import type { Context, Services, SessionCookie } from "./context.ts";
+import {
+  type AuthService,
+  SESSION_DURATION_SECONDS,
+} from "./services/AuthService/AuthService.ts";
 import type { CurveService } from "./services/CurveService/CurveService.ts";
 import type { IngestionService } from "./services/IngestionService/IngestionService.ts";
 import {
-  SESSION_DURATION_SECONDS,
-  type SessionService,
-} from "./services/SessionService/SessionService.ts";
-import {
+  AUTH_SERVICE_TOKEN,
   CURVE_SERVICE_TOKEN,
   INGESTION_SERVICE_TOKEN,
-  SESSION_SERVICE_TOKEN,
-  USER_SERVICE_TOKEN,
 } from "./services/tokens.ts";
-import type { UserService } from "./services/UserService/UserService.ts";
 
 export const SESSION_COOKIE = "session";
 
@@ -27,8 +25,7 @@ export interface ContextOptions {
 
 /** Everything a procedure may call, resolved once per process. */
 export const servicesFrom = (container: DependencyContainer): Services => ({
-  userService: container.resolve<UserService>(USER_SERVICE_TOKEN),
-  sessionService: container.resolve<SessionService>(SESSION_SERVICE_TOKEN),
+  authService: container.resolve<AuthService>(AUTH_SERVICE_TOKEN),
   curveService: container.resolve<CurveService>(CURVE_SERVICE_TOKEN),
   ingestionService: container.resolve<IngestionService>(
     INGESTION_SERVICE_TOKEN,
@@ -48,20 +45,15 @@ export const createContextFactory = ({
     secure: isSecureCookie,
   };
 
-  // The one place a request becomes a user: a missing, expired or tampered
-  // cookie is no user, and protectedProcedure turns that into UNAUTHORIZED.
+  // The one place a request becomes a user: a cookie that is missing, expired,
+  // tampered with or names a deleted user is no user, and protectedProcedure
+  // turns that into UNAUTHORIZED.
   const resolveUserId = async (req: FastifyRequest): Promise<string | null> => {
     const token = req.cookies[SESSION_COOKIE];
     if (!token) {
       return null;
     }
-    const userId = await services.sessionService.userIdFor(token);
-    if (!userId) {
-      return null;
-    }
-    // A validly signed token can outlive its user: deleting data/app.db (the
-    // documented reset) recreates the demo user under a new id.
-    return services.userService.byId(userId) ? userId : null;
+    return services.authService.userIdFor(token);
   };
 
   const sessionCookieFor = (res: FastifyReply): SessionCookie => ({

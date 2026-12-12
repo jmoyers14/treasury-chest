@@ -22,17 +22,15 @@ import {
   CURVE_SOURCE_TOKEN,
   LOGGER_TOKEN,
 } from "./integrations/tokens.ts";
+import { AuthServiceImpl } from "./services/AuthService/AuthServiceImpl.ts";
 import { CurveServiceImpl } from "./services/CurveService/CurveServiceImpl.ts";
 import { IngestionServiceImpl } from "./services/IngestionService/IngestionServiceImpl.ts";
-import { SessionServiceImpl } from "./services/SessionService/SessionServiceImpl.ts";
 import {
+  AUTH_SERVICE_TOKEN,
   CURVE_SERVICE_TOKEN,
   INGESTION_SERVICE_TOKEN,
   SESSION_SECRET_TOKEN,
-  SESSION_SERVICE_TOKEN,
-  USER_SERVICE_TOKEN,
 } from "./services/tokens.ts";
-import { UserServiceImpl } from "./services/UserService/UserServiceImpl.ts";
 
 export interface ContainerOptions {
   databasePath: string;
@@ -76,13 +74,8 @@ export const buildContainer = ({
   );
   container.register(LOGGER_TOKEN, { useClass: ConsoleLogger }, perContainer);
   container.register(
-    USER_SERVICE_TOKEN,
-    { useClass: UserServiceImpl },
-    perContainer,
-  );
-  container.register(
-    SESSION_SERVICE_TOKEN,
-    { useClass: SessionServiceImpl },
+    AUTH_SERVICE_TOKEN,
+    { useClass: AuthServiceImpl },
     perContainer,
   );
   container.register(

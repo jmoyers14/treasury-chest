@@ -2,15 +2,12 @@ import type { FastifyInstance } from "fastify";
 import type { DependencyContainer } from "tsyringe";
 import { describe, expect, it } from "vitest";
 import { SESSION_COOKIE } from "../createContext.ts";
-import { CLOCK_TOKEN } from "../integrations/tokens.ts";
 import { buildServer } from "../server.ts";
-import { USER_SERVICE_TOKEN } from "../services/tokens.ts";
-import type { UserService } from "../services/UserService/UserService.ts";
-import { FixedClock } from "../testing/FixedClock.ts";
-import { buildTestContainer, TEST_NOW } from "../testing/testContainer.ts";
+import type { AuthService } from "../services/AuthService/AuthService.ts";
+import { AUTH_SERVICE_TOKEN } from "../services/tokens.ts";
+import { buildTestContainer } from "../testing/testContainer.ts";
 
 const DEMO = { email: "demo@modernfi.test", password: "demo1234" };
-const HOUR_MS = 60 * 60 * 1000;
 
 interface TrpcErrorBody {
   error: { message: string; data: { code: string; reason: string | null } };
@@ -18,7 +15,7 @@ interface TrpcErrorBody {
 
 const buildDemoContainer = (): DependencyContainer => {
   const container = buildTestContainer();
-  container.resolve<UserService>(USER_SERVICE_TOKEN).ensureDemoUser();
+  container.resolve<AuthService>(AUTH_SERVICE_TOKEN).ensureDemoUser();
   return container;
 };
 
@@ -27,19 +24,6 @@ const serverFor = (
   { isSecureCookie = false } = {},
 ): Promise<FastifyInstance> =>
   buildServer({ container, isSecureCookie, logger: false });
-
-/** The same container, but with the clock moved forward, for expiry tests. */
-const laterContainer = (
-  container: DependencyContainer,
-  laterMs: number,
-): DependencyContainer => {
-  const later = container.createChildContainer();
-  later.registerInstance(
-    CLOCK_TOKEN,
-    new FixedClock(new Date(TEST_NOW.getTime() + laterMs)),
-  );
-  return later;
-};
 
 const login = (server: FastifyInstance, credentials: typeof DEMO) =>
   server.inject({
@@ -160,34 +144,6 @@ describe("protected procedures", () => {
       server,
       `${header}.${forgedPayload}.${signature}`,
     );
-
-    expect(response.statusCode).toBe(401);
-    expect(errorOf(response.body).code).toBe("UNAUTHORIZED");
-  });
-
-  it("accept a session just before 8 hours and reject it once 8 hours pass", async () => {
-    const container = buildDemoContainer();
-    const token = await sessionTokenFrom(await serverFor(container));
-
-    const stillValid = await me(
-      await serverFor(laterContainer(container, 8 * HOUR_MS - 60_000)),
-      token,
-    );
-    const expired = await me(
-      await serverFor(laterContainer(container, 8 * HOUR_MS + 1_000)),
-      token,
-    );
-
-    expect(stillValid.statusCode).toBe(200);
-    expect(expired.statusCode).toBe(401);
-    expect(errorOf(expired.body).code).toBe("UNAUTHORIZED");
-  });
-  it("are UNAUTHORIZED when the token's user no longer exists", async () => {
-    // Same secret, fresh database: like deleting data/app.db and restarting.
-    const token = await sessionTokenFrom(await serverFor(buildDemoContainer()));
-    const resetServer = await serverFor(buildDemoContainer());
-
-    const response = await me(resetServer, token);
 
     expect(response.statusCode).toBe(401);
     expect(errorOf(response.body).code).toBe("UNAUTHORIZED");

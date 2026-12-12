@@ -4,10 +4,10 @@ import { serverConfigFor } from "./config.ts";
 import type { IngestionService } from "./services/IngestionService/IngestionService.ts";
 import { buildServer } from "./server.ts";
 import {
+  AUTH_SERVICE_TOKEN,
   INGESTION_SERVICE_TOKEN,
-  USER_SERVICE_TOKEN,
 } from "./services/tokens.ts";
-import type { UserService } from "./services/UserService/UserService.ts";
+import type { AuthService } from "./services/AuthService/AuthService.ts";
 
 const main = async (): Promise<void> => {
   const { databasePath, port, jwtSecret, isProduction } = serverConfigFor(
@@ -16,7 +16,7 @@ const main = async (): Promise<void> => {
   const sessionSecret = jwtSecret ?? randomBytes(32).toString("base64");
   const container = buildContainer({ databasePath, sessionSecret });
   // So demo@modernfi.test / demo1234 can always sign in.
-  container.resolve<UserService>(USER_SERVICE_TOKEN).ensureDemoUser();
+  container.resolve<AuthService>(AUTH_SERVICE_TOKEN).ensureDemoUser();
 
   const server = await buildServer({
     container,
