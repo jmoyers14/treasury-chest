@@ -11,8 +11,4 @@ export class RecordingLogger implements Logger {
   warn(message: string): void {
     this.messages.push(message);
   }
-
-  error(message: string): void {
-    this.messages.push(message);
-  }
 }
