@@ -26,7 +26,6 @@ const X_AXIS_HEIGHT = 32;
 const NARROW_CHART_PX = 450;
 const ANGLED_X_AXIS_HEIGHT = 40;
 const ANGLED_LABEL_DEGREES = -40;
-const ASPECT_RATIO = 760 / 300;
 
 // The selected yield's label sits this far above its dot, and may reach this
 // far into the top margin before it flips below the dot instead.
@@ -76,89 +75,94 @@ export const CurveChart = ({
   const xAxisHeight = isAngled ? ANGLED_X_AXIS_HEIGHT : X_AXIS_HEIGHT;
 
   return (
-    <div className="relative">
-      <ResponsiveContainer
-        width="100%"
-        aspect={ASPECT_RATIO}
-        onResize={(width) => setChartWidthPx(width)}
-      >
-        <LineChart data={rows} margin={MARGIN} accessibilityLayer={false}>
-          <CartesianGrid
-            vertical={false}
-            stroke="var(--color-series-grid)"
-            horizontalValues={ticksBps}
-          />
-          <XAxis
-            dataKey="term"
-            scale="band"
-            interval={0}
-            height={xAxisHeight}
-            axisLine={false}
-            tickLine={false}
-            tick={(props: TermTickProps) => (
-              <TermTick
-                {...props}
-                selectedTerm={selectedTerm}
-                isAngled={isAngled}
+    // The 760:300 box is the chart's natural height; it grows past that to
+    // fill a card stretched to the order ticket's height. Recharts fills the
+    // box rather than sizing it, so the two can't fight.
+    <div className="relative aspect-[760/300] min-h-[200px] grow">
+      <div className="absolute inset-0">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          onResize={(width) => setChartWidthPx(width)}
+        >
+          <LineChart data={rows} margin={MARGIN} accessibilityLayer={false}>
+            <CartesianGrid
+              vertical={false}
+              stroke="var(--color-series-grid)"
+              horizontalValues={ticksBps}
+            />
+            <XAxis
+              dataKey="term"
+              scale="band"
+              interval={0}
+              height={xAxisHeight}
+              axisLine={false}
+              tickLine={false}
+              tick={(props: TermTickProps) => (
+                <TermTick
+                  {...props}
+                  selectedTerm={selectedTerm}
+                  isAngled={isAngled}
+                />
+              )}
+            />
+            <YAxis
+              type="number"
+              domain={domainBps}
+              ticks={ticksBps}
+              interval={0}
+              tickFormatter={formatBps}
+              width={Y_AXIS_WIDTH}
+              axisLine={false}
+              tickLine={false}
+              tick={{ ...AXIS_FONT, fill: "var(--color-series-axis)" }}
+            />
+            <ReferenceLine
+              x={selectedTerm}
+              stroke="var(--color-primary-200)"
+              strokeWidth={1}
+            />
+            {overlays.map((overlay) => (
+              <Line
+                key={overlay.id}
+                dataKey={overlay.id}
+                connectNulls={false}
+                stroke="var(--color-series-compare)"
+                strokeWidth={1.5}
+                strokeDasharray={overlay.strokeDasharray}
+                dot={false}
+                activeDot={false}
+                isAnimationActive={false}
               />
-            )}
-          />
-          <YAxis
-            type="number"
-            domain={domainBps}
-            ticks={ticksBps}
-            interval={0}
-            tickFormatter={formatBps}
-            width={Y_AXIS_WIDTH}
-            axisLine={false}
-            tickLine={false}
-            tick={{ ...AXIS_FONT, fill: "var(--color-series-axis)" }}
-          />
-          <ReferenceLine
-            x={selectedTerm}
-            stroke="var(--color-primary-200)"
-            strokeWidth={1}
-          />
-          {overlays.map((overlay) => (
+            ))}
             <Line
-              key={overlay.id}
-              dataKey={overlay.id}
+              dataKey="yieldBps"
               connectNulls={false}
-              stroke="var(--color-series-compare)"
-              strokeWidth={1.5}
-              strokeDasharray={overlay.strokeDasharray}
-              dot={false}
+              stroke="var(--color-series-current)"
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              dot={{
+                r: 3,
+                fill: "var(--color-series-current)",
+                stroke: "var(--color-series-current)",
+                strokeWidth: 2,
+              }}
               activeDot={false}
               isAnimationActive={false}
             />
-          ))}
-          <Line
-            dataKey="yieldBps"
-            connectNulls={false}
-            stroke="var(--color-series-current)"
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-            dot={{
-              r: 3,
-              fill: "var(--color-series-current)",
-              stroke: "var(--color-series-current)",
-              strokeWidth: 2,
-            }}
-            activeDot={false}
-            isAnimationActive={false}
-          />
-          {selectedYieldBps !== null && (
-            <ReferenceDot
-              x={selectedTerm}
-              y={selectedYieldBps}
-              zIndex={DefaultZIndexes.activeDot}
-              shape={(props: MarkerProps) => (
-                <SelectedMarker {...props} yieldBps={selectedYieldBps} />
-              )}
-            />
-          )}
-        </LineChart>
-      </ResponsiveContainer>
+            {selectedYieldBps !== null && (
+              <ReferenceDot
+                x={selectedTerm}
+                y={selectedYieldBps}
+                zIndex={DefaultZIndexes.activeDot}
+                shape={(props: MarkerProps) => (
+                  <SelectedMarker {...props} yieldBps={selectedYieldBps} />
+                )}
+              />
+            )}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
       <div
         className="absolute grid grid-cols-14"
         style={{

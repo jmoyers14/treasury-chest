@@ -33,7 +33,7 @@ export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
   );
 
   return (
-    <section className="min-w-0 rounded-card border border-line bg-card px-5 pt-5 pb-4">
+    <section className="flex h-full min-w-0 flex-col rounded-card border border-line bg-card px-5 pt-5 pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold text-heading">
@@ -51,13 +51,13 @@ export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
       </div>
 
       {state.status === "loading" && (
-        <div className="mt-4 flex aspect-[760/300] items-center justify-center rounded bg-divider text-[13px] text-muted">
+        <div className="mt-4 flex aspect-[760/300] grow items-center justify-center rounded bg-divider text-[13px] text-muted">
           Loading the latest curve…
         </div>
       )}
 
       {state.status === "failed" && (
-        <div className="mt-4 flex aspect-[760/300] flex-col items-center justify-center gap-2.5 rounded-card border border-dashed border-field p-6 text-center">
+        <div className="mt-4 flex aspect-[760/300] grow flex-col items-center justify-center gap-2.5 rounded-card border border-dashed border-field p-6 text-center">
           <CircleAlert className="size-5 text-danger-fill" aria-hidden="true" />
           <p className="font-semibold text-heading">
             {FAILURE_COPY[state.failure].title}
@@ -78,7 +78,7 @@ export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
 
       {state.status === "ready" && (
         <>
-          <div className="mt-4">
+          <div className="mt-4 flex grow flex-col">
             <CurveChart
               curve={state.curve}
               overlays={overlayLines}

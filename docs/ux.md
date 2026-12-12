@@ -139,6 +139,12 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
   row: the curve card (`flex: 999 1 560px`) and the order ticket
   (`flex: 1 1 300px`). Below ~900px the ticket wraps under the chart. Order
   history is full width underneath.
+- **Equal heights:** side by side, the curve card and the ticket stretch to
+  the row's height (`items-stretch`, both cards `h-full`), so their bottom
+  edges always match, whatever the ticket holds (a message line, the 409
+  panel) and whichever overlays are on. The chart's 760:300 box is its natural
+  height (and its minimum, 200px at the least); in a taller row it grows into
+  the curve card's spare height. Stacked, each card keeps its own height.
 
 ### Curve card
 
