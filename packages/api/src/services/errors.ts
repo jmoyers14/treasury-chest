@@ -16,3 +16,10 @@ export class InvalidCredentialsError extends DomainError {
     super("Invalid email or password");
   }
 }
+
+/** Registering an email that already has a user (matched case-insensitively). */
+export class EmailTakenError extends DomainError {
+  constructor() {
+    super("An account with that email already exists.");
+  }
+}

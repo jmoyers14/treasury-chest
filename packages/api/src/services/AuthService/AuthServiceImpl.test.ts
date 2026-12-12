@@ -5,11 +5,12 @@ import { DATABASE_TOKEN } from "../../data-access/tokens.ts";
 import { CLOCK_TOKEN } from "../../integrations/tokens.ts";
 import { FixedClock } from "../../testing/FixedClock.ts";
 import { buildTestContainer, TEST_NOW } from "../../testing/testContainer.ts";
-import { InvalidCredentialsError } from "../errors.ts";
+import { EmailTakenError, InvalidCredentialsError } from "../errors.ts";
 import { AUTH_SERVICE_TOKEN } from "../tokens.ts";
 import type { AuthService } from "./AuthService.ts";
 
 const DEMO = { email: "demo@modernfi.test", password: "demo1234" };
+const NEW_USER = { email: "new.user@example.test", password: "correct-horse" };
 const HOUR_MS = 60 * 60 * 1000;
 
 interface Count {
@@ -65,6 +66,51 @@ describe("AuthService.ensureDemoUser", () => {
       /^scrypt\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/,
     );
     expect(user.passwordHash).not.toContain(DEMO.password);
+  });
+});
+
+describe("AuthService.register", () => {
+  it("creates the user and returns a token that userIdFor resolves to them", async () => {
+    const authService = authServiceIn(buildTestContainer());
+
+    const { user, token } = await authService.register(NEW_USER);
+
+    expect(user.email).toBe(NEW_USER.email);
+    expect(user.createdAt).toBe(TEST_NOW.toISOString());
+    expect(authService.byId(user.id)).toEqual(user);
+    expect(await authService.userIdFor(token)).toBe(user.id);
+  });
+
+  it("stores the password as an scrypt hash that login accepts", async () => {
+    const authService = authServiceIn(buildTestContainer());
+
+    const { user } = await authService.register(NEW_USER);
+    const { user: loggedIn } = await authService.login(NEW_USER);
+
+    expect(user.passwordHash).toMatch(
+      /^scrypt\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/,
+    );
+    expect(user.passwordHash).not.toContain(NEW_USER.password);
+    expect(loggedIn.id).toBe(user.id);
+  });
+
+  it("throws EmailTakenError for an existing email in any case, and adds no user", async () => {
+    const container = demoContainer();
+    const authService = authServiceIn(container);
+
+    const sameCase = authService.register({ ...NEW_USER, email: DEMO.email });
+    const otherCase = authService.register({
+      ...NEW_USER,
+      email: "Demo@ModernFi.TEST",
+    });
+
+    await expect(sameCase).rejects.toBeInstanceOf(EmailTakenError);
+    await expect(otherCase).rejects.toBeInstanceOf(EmailTakenError);
+    const { count } = container
+      .resolve<Database>(DATABASE_TOKEN)
+      .prepare<[], Count>("SELECT COUNT(*) AS count FROM users")
+      .get() as Count;
+    expect(count).toBe(1);
   });
 });
 

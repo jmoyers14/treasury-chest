@@ -17,7 +17,7 @@ import type {
 } from "../../data-access/repositories/UserRepository/UserRepository.ts";
 import type { Clock } from "../../integrations/Clock/Clock.ts";
 import { CLOCK_TOKEN } from "../../integrations/tokens.ts";
-import { InvalidCredentialsError } from "../errors.ts";
+import { EmailTakenError, InvalidCredentialsError } from "../errors.ts";
 import { SESSION_SECRET_TOKEN } from "../tokens.ts";
 import {
   type AuthService,
@@ -64,6 +64,25 @@ export class AuthServiceImpl implements AuthService {
         createdAt: this.clock.now().toISOString(),
       });
     });
+  }
+
+  async register({ email, password }: Credentials): Promise<Session> {
+    const passwordHash = this.hashFor(password);
+    const user = this.transaction.run(() => {
+      // byEmail matches through the column's COLLATE NOCASE, so a different
+      // case of an existing email is taken too.
+      if (this.userRepository.byEmail(email)) {
+        throw new EmailTakenError();
+      }
+      return this.userRepository.insert({
+        id: randomUUID(),
+        email,
+        passwordHash,
+        createdAt: this.clock.now().toISOString(),
+      });
+    });
+    const token = await this.tokenFor(user.id);
+    return { user, token };
   }
 
   async login({ email, password }: Credentials): Promise<Session> {
