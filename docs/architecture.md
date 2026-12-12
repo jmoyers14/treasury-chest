@@ -130,8 +130,8 @@ packages/
   import tRPC or Fastify.
 - **data-access**: `Database` (opens SQLite, applies `schema.sql`),
   repositories, and `Transaction`. A repository runs queries and returns plain
-  DTOs. It opens a transaction only to make its own multi-row write atomic
-  (snapshot + points); transactions spanning more than one repository belong to
+  DTOs. It opens a transaction (through `Transaction`) only to make its own
+  multi-row write atomic (snapshot + points); transactions spanning more than one repository belong to
   services.
 - **integrations**: ports for the outside world, each with one adapter:
   `CurveSource` / `TreasuryXmlSource`, and `Clock` / `SystemClock`. The adapter
@@ -201,7 +201,7 @@ this.transaction.run(() => {
 
 | Where | Why |
 |---|---|
-| `curveRepository.insert(snapshot)` wraps its snapshot row and point rows in `db.transaction` itself | Atomicity: never a half-written curve. This is data-access detail, so no service has to remember it. |
+| `curveRepository.insert(snapshot)` wraps its snapshot row and point rows in `transaction.run` itself | Atomicity: never a half-written curve. This is data-access detail, so no service has to remember it. |
 | `IngestionService.run()` wraps the whole store step in `transaction.run` | The run is all-or-nothing, and ~500 days of inserts take one commit, not thousands. The nested repository transactions become savepoints automatically. |
 | `OrderService.place()` wraps check-then-insert in `transaction.run` | It makes "these checks and this insert are one step" explicit. The synchronous code already can't interleave, so this is documentation and future-proofing. |
 
@@ -217,6 +217,15 @@ this.transaction.run(() => {
   retry-on-unique-violation path to write.
 - **Services use `Transaction`, never the `Database` handle**, so they can
   open a transaction but can't run SQL.
+- **A repository may use `Transaction` to make its own multi-row write
+  atomic, never the `Database` handle's `transaction` directly.** That keeps
+  one way to open a transaction in the codebase: `TransactionImpl` is the only
+  caller of `db.transaction`.
+- **Nested `transaction.run` calls become savepoints:** an inner run commits
+  only when the outermost one does, and a throw that escapes rolls back
+  everything. Don't catch an error inside `transaction.run` and carry on unless
+  you mean to commit without that step: the outer transaction commits with only
+  the failed inner part undone.
 
 **Why not "UnitOfWork":**
 

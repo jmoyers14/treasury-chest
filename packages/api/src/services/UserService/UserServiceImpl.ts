@@ -47,7 +47,7 @@ export class UserServiceImpl implements UserService {
     return this.userRepository.byId(userId);
   }
 
-  /** Stored as `scrypt$<saltB64>$<hashB64>`, so the login chunk can verify with timingSafeEqual. */
+  /** Stored as `scrypt$<saltB64>$<hashB64>`: the salt travels with the hash, so this one string is enough to verify a password. */
   private hashFor(password: string): string {
     const salt = randomBytes(SALT_BYTES);
     const hash = scryptSync(password, salt, HASH_BYTES);
