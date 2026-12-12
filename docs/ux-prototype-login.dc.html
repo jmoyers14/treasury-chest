@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Treasury Chest: sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F9FAFB}
+a{color:#22508C}a:hover{color:#1A3F70}
+.field{font:400 14px "IBM Plex Sans",sans-serif;border:1px solid #CFD3D8;border-radius:6px;height:40px;padding:0 10px;background:#fff;color:#161B22;width:100%;box-sizing:border-box}
+.field:focus-visible,.go:focus-visible,.lnk:focus-visible{outline:2px solid #5089D2;outline-offset:2px}
+.go{display:flex;align-items:center;justify-content:center;height:44px;border-radius:6px;background:#2B63AB;color:#fff;font:500 14px "IBM Plex Sans",sans-serif;text-decoration:none;border:0;cursor:pointer;width:100%}
+.go:hover{background:#22508C;color:#fff}
+.lnk{background:none;border:0;padding:0;font:500 13px "IBM Plex Sans",sans-serif;color:#22508C;cursor:pointer}.lnk:hover{text-decoration:underline}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F9FAFB; font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif; color: #3F4650; font-size: 14px; display: flex; align-items: center; justify-content: center; padding: 48px 16px; box-sizing: border-box">
+  <div style="width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 10px; justify-content: center; color: #161B22">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B63AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+      <span style="font-weight: 600; font-size: 18px">Treasury Chest</span>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #E5E8EB; border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+      <div>
+        <h1 style="margin: 0; font-size: 18px; font-weight: 600; color: #161B22">Sign in</h1>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #555D68">Liquidity desk: indicative Treasury yields and orders.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="email" style="font-size: 13px; font-weight: 500">Email</label>
+        <input id="email" class="field" type="email" autocomplete="username" value="{{email}}" onChange="{{changeEmail}}">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="password" style="font-size: 13px; font-weight: 500">Password</label>
+        <input id="password" class="field" type="password" autocomplete="current-password" value="{{password}}" onChange="{{changePassword}}">
+      </div>
+      <sc-if value="{{showError}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="display: flex; gap: 8px; align-items: center; color: #77131A; font-size: 13px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+          Invalid email or password
+        </div>
+      </sc-if>
+      <sc-if value="{{isValid}}" hint-placeholder-val="{{ false }}">
+        <a class="go" href="ux-prototype.dc.html">Sign in</a>
+      </sc-if>
+      <sc-if value="{{isInvalid}}" hint-placeholder-val="{{ true }}">
+        <button class="go" onClick="{{fail}}">Sign in</button>
+      </sc-if>
+    </div>
+    <div style="background: #F3F5F6; border-radius: 8px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px">
+      <div>
+        <div style="font-weight: 500; color: #3F4650">Demo account</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; color: #555D68; font-size: 12px; margin-top: 2px">demo@modernfi.test · demo1234</div>
+      </div>
+      <button class="lnk" onClick="{{fillDemo}}">Use demo</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { email: '', password: '', failed: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const isValid = s.email.toLowerCase() === 'demo@modernfi.test' && s.password === 'demo1234';
+    return {
+      email: s.email, password: s.password,
+      changeEmail: (e) => this.setState({ email: e.target.value, failed: false }),
+      changePassword: (e) => this.setState({ password: e.target.value, failed: false }),
+      fillDemo: () => this.setState({ email: 'demo@modernfi.test', password: 'demo1234', failed: false }),
+      fail: () => this.setState({ failed: true }),
+      isValid, isInvalid: !isValid, showError: s.failed,
+    };
+  }
+}
+</script>
+</body>
+</html>

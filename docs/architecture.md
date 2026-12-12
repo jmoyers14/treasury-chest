@@ -234,7 +234,7 @@ place with rules of its own.
 
 | Service | Public methods | Called by |
 |---|---|---|
-| `CurveService` | `latest()`, `onOrBefore(date)` (the latest snapshot on or before a date, for overlays) | `curves` router |
+| `CurveService` | `latest()`, `onOrBefore(date)` (the latest snapshot on or before a date, for overlays), `bySnapshotId(snapshotId)` (the exact curve that priced an order; stretch) | `curves` router |
 | `IngestionService` | `run()`: fetch, validate, store new or revised snapshots; returns a summary | startup, `npm run ingest`, `curves.refresh` |
 | `OrderService` | `place(userId, input)`, `list(userId)` | `orders` router |
 | `UserService` | `ensureDemoUser()`; later `login`, `fromSession` | startup, tRPC context, later the `auth` router |
@@ -518,7 +518,7 @@ Inside one `transaction.run`, in this order:
 
 | Domain error | tRPC code | Client behavior |
 |---|---|---|
-| `StaleQuoteError` | `CONFLICT` (409), with the latest curve in `data` | "Rates updated: 3M is now 4.41%. Confirm?" Confirming resubmits against the new snapshot with a new key. |
+| `StaleQuoteError` | `CONFLICT` (409), with the latest curve in `data.curve` | "Rates updated: 3M is now 4.41%. Confirm?" Confirming resubmits against the new snapshot with a new key. |
 | `StaleRatesError` | `PRECONDITION_FAILED` (412) | "Rates are more than 3 business days old." |
 | `TermUnavailableError` | `UNPROCESSABLE_CONTENT` (422) | "No published yield for 1.5M on this date." |
 | `IdempotencyMismatchError` | `BAD_REQUEST` (400) | Shouldn't happen from our client; it indicates a bug. |
@@ -534,9 +534,9 @@ switches on a name, not a status code.
 - Use a new one when the term or amount changes, or after confirming a 409.
 - Clear it after a success.
 
-**`orders.list`:** the current user's orders, newest first. Each carries `term`,
-`amountCents`, `yieldBps`, `status`, `asOf` (from its snapshot), `createdAt`, and
-`estimatedInterestCents`. That last one is computed on read by `common`'s
+**`orders.list`:** the current user's orders, newest first. Each carries `id`,
+`term`, `amountCents`, `yieldBps`, `status`, `snapshotId`, `asOf` (from its
+snapshot), `createdAt`, and `estimatedInterestCents`. That last one is computed on read by `common`'s
 `estimatedInterest`, never stored.
 
 **Estimated interest** is simple interest:
@@ -575,6 +575,7 @@ and nothing else changes.
 |---|---|---|
 | `curves.latest` | query | `Curve \| null` |
 | `curves.onOrBefore({ date })` | query | for overlays (1 month ago, 1 year ago) |
+| `curves.bySnapshotId({ snapshotId })` | query | `Curve`, or `NOT_FOUND` for an unknown id; stretch (step 7): the curve that priced an order |
 | `curves.refresh` | mutation | runs ingestion, returns its summary |
 | `orders.place` | mutation | protected |
 | `orders.list` | query | protected |
@@ -582,6 +583,10 @@ and nothing else changes.
 
 `Curve` is `{ snapshotId, asOf, fetchedAt, source, points: { term, yieldBps }[] }`,
 with points in `TERMS` order and missing terms omitted.
+
+`curves.bySnapshotId` isn't `onOrBefore(asOf)`: a revised day has several
+snapshots with the same `asOf`, so only the id returns the exact curve that
+priced the order.
 
 ## Web
 
@@ -623,7 +628,7 @@ focus is enough.
 3. Orders: service, router, form, and history, with the must-have tests.
 4. README: quick start, assumptions, design notes, what I cut.
 5. Login chunk.
-6. Polish: overlays, click-to-prefill, the 409 confirm dialog, empty and error
+6. Polish: overlays, click-to-prefill, the 409 confirm, empty and error
    states.
 7. Stretch: click an order to see its snapshot's curve overlaid on today's,
    with the delta in bps.
