@@ -82,175 +82,36 @@ keeps the form on the new curve without placing anything.
 
 ## Design notes
 
-Depth is in [`docs/architecture.md`](docs/architecture.md) (domain model,
-layers, data model, order flow), [`docs/ux.md`](docs/ux.md) (screens, states,
-copy) and the [clickable
+The full reasoning is in [`docs/architecture.md`](docs/architecture.md); screens
+and states are in [`docs/ux.md`](docs/ux.md) and the [clickable
 prototype](https://claude.ai/artifact/VLYYd7CBBEi1JmGw1sQSCR).
 
-**The server prices every order.** The client sends the term, the amount, the
-id of the curve it showed, and an idempotency key. It never sends a yield or a
-user id: the yield is read from the database and the user comes from the
-session. A client can't name its own price or place an order for someone else.
+- **The server prices every order.** The client sends a term, an amount, the id
+  of the curve it showed and an idempotency key, never a yield or a user id.
+- **Curves never change.** A Treasury revision is stored as a new curve, so an
+  order always points at the numbers that priced it. If the curve moved since
+  the page loaded, the order is refused with a 409 and the user confirms the
+  new yield.
+- **Integer cents and basis points.** No floats are stored.
+- **SQLite on one synchronous connection.** No request can interleave inside a
+  transaction, so check-then-insert is race-free without retries. Postgres
+  would change that.
+- **Ingestion is a plain job** run on startup, by `npm run ingest`, or from the
+  UI's Retry. There's no scheduler.
 
-**Curves never change; a revision is a new curve.** Each stored curve
-(snapshot) records the market date and when we fetched it. If Treasury revises
-a day, ingestion stores a new snapshot rather than editing the old one, so an
-order always points at the exact numbers that priced it. When the curve the
-client showed is no longer the latest, `orders.place` returns 409 with the
-latest curve, and the ticket asks inline (not in a modal, so the order stays in
-view) before resubmitting.
-
-**Idempotency keys make submits safe to retry.** The client makes a key when
-the user submits, reuses it for retries, makes a new one when the term or
-amount changes or after a 409 confirm, and clears it on success. The server
-checks for `(user, key)` first, so a retry returns the original order even if
-rates moved since; the same key with a different term or amount is a 400. A
-`UNIQUE (user_id, idempotency_key)` constraint backs it up.
-
-**Transactions run on one synchronous SQLite connection.** better-sqlite3 is
-synchronous and Node runs one piece of JavaScript at a time, so between `BEGIN`
-and `COMMIT` no other request can run. That makes check-then-insert (an
-existing order for this key, the email already taken at signup) race-free with
-no retry-on-conflict path. Services open transactions through a small
-`Transaction` port, `run(work)`; nested runs become savepoints, so a
-repository can make its own multi-row write atomic and still join a service's
-transaction. It isn't a Unit of Work: it tracks no changes, it just runs a
-function between `BEGIN` and `COMMIT`. On Postgres with a connection pool,
-`run` would have to hand the callback repositories bound to its connection,
-`run((repos) => …)`.
-
-**Ingestion is a plain job.** `IngestionService.run()` fetches (two years on an
-empty database, otherwise from the latest stored month through the current
-one, which re-fetches the current month so revisions are seen), validates each
-day, and stores new and revised days in one transaction. The network call
-happens before the transaction, never inside it. It runs on server start, from
-`npm run ingest`, and from `curves.refresh` (the curve card's first-run load
-and its Retry); overlapping runs share one in-flight promise. There's no timer,
-because Treasury publishes once a day, and no offline fallback.
-
-**Money is integer cents and yields are integer basis points.** Floats are never
-stored. Treasury's percent values become bps once,
-in the feed adapter (`Math.round(pct * 100)`), and become `4.37%` or
-`$5,000,000` only in the formatters.
-
-**Layers and dependency injection.** The API is routers (validate input,
-resolve the user, call one service method, map domain errors to tRPC codes),
-services (business rules and transaction boundaries), data access
-(repositories), and integrations (ports for Treasury, the clock and logging,
-each with one adapter). Dependencies point down only. Each piece is an
-interface plus an implementation, wired with tsyringe in one composition root,
-`packages/api/src/container.ts`. Tokens are explicit strings and every
-constructor parameter has an `@inject(TOKEN)`, because tsx and Vitest compile
-with esbuild, which doesn't emit the decorator metadata tsyringe would need to
-infer types. Tests build their own container and swap only the ports.
-
-**Auth.** Passwords are hashed with scrypt from `node:crypto`. A session is an
-HS256 JWT (8 hours) in an `httpOnly`, `SameSite=Lax` cookie, `Secure` in
-production. There's no CSRF token: with `SameSite=Lax` the browser doesn't send
-the cookie on cross-site POSTs, and every tRPC mutation is a POST (queries are
-GETs with no side effects). A failed login says "Invalid email or password"
-for both an unknown email and a wrong password, and an unknown email is still
-checked against a dummy hash so response time doesn't reveal which emails
-exist.
-
-**`common` is the only code `web` and `api` share.** It holds `TERMS`, the Zod
-inputs (order placement, signup) that both the form and the router validate
-with, estimated interest, the money/yield/date formatters, and the date helpers.
-`web` takes nothing from `api` but the `AppRouter` type, so no server code can
-reach the browser bundle.
-
-## Project layout
-
-```
-packages/
-  common/   TERMS, Zod inputs, estimated interest, formatters, date helpers
-  api/      Fastify + tRPC + SQLite (better-sqlite3), run from source with tsx
-    src/routers/       tRPC edges
-    src/services/      business rules and domain errors
-    src/data-access/   schema.sql, repositories, Transaction
-    src/integrations/  ports and adapters (Treasury XML, Clock, Logger)
-    src/container.ts   composition root
-  web/      React + Vite + Tailwind + TanStack Query + Recharts
-docs/
-  architecture.md   domain model, layers, data model, flows
-  ux.md             screens, states, copy; links the prototype
-  coding-style.md   naming and code conventions
-  review-prompt.md  the brief the PR reviewer works from
-```
-
-## Testing
-
-`npm test` runs Vitest in every package. API tests build a child container
-with a real in-memory SQLite database, real repositories and a real
-`Transaction`; only the ports are swapped: a fixed clock, a recording logger, and a
-curve source that feeds saved Treasury XML through the production parser. Nothing touches
-the network, and nothing mocks a repository. Router tests drive the real
-Fastify server with `inject()` and check the actual `Set-Cookie` headers.
-
-Covered, through public service methods and procedures:
-
-- **Orders:** a stale quote is a 409; the same idempotency key twice gives one
-  row and the same order; the same key with a different amount is refused; a
-  term missing from the curve is refused; rates older than 3 business days are
-  refused, but Monday with Friday's rates is fine; one user can't see another's
-  orders.
-- **Ingestion:** the same feed twice stores one snapshot per day; a revised day
-  becomes a new snapshot, and an order against the old one is a stale quote; a
-  missing term stores no point (never a zero); invalid days are dropped; which
-  months get fetched (including New Year's Eve in New York vs UTC); overlapping
-  runs share one fetch; an unreachable Treasury is a 502.
-- **Auth:** login sets the cookie with the right flags; a wrong password and an
-  unknown email look identical; missing, tampered and expired tokens are
-  rejected; signup rejects a taken email in any case.
-- **Shared:** the SQL `CHECK` list of terms matches `TERMS`, the formatters,
-  and the chart's y-axis domain.
-
-`npm run typecheck`, `npm run lint` and `npm run format:check` run the other
-checks.
-
-## What I cut and why
-
-- **Signup says when an email is already registered.** Create account answers a
-  taken email with "An account with that email already exists.", so anyone can
-  check which emails have users (Sign in, by contrast, gives one message for an
-  unknown email and a wrong password). That's fine for a demo with made-up
-  users. The safer flow answers every signup the same way ("Check your email to
-  finish") and emails the address owner instead, which needs email delivery
-  and verification, both cut here.
-- **Real execution, fills and settlement.** Orders are recorded with status
-  `submitted`; `filled` and `cancelled` exist in the schema for when execution
-  does.
-- **Live or intraday quotes.** There's no free official real-time source.
-- **An offline fallback.** A curve bundled with the code would be stale by the
-  time anyone ran it, and the 3-business-day rule would refuse orders against
-  it. The Quick start says the first run needs internet instead.
-- **A scheduler.** Treasury publishes once a day, so startup, `npm run ingest`
-  and Retry are enough locally.
-- **Rate limiting.** A local demo has no traffic to throttle. Production would
-  limit login and signup at the gateway.
-- **CSRF and refresh tokens.** `SameSite=Lax` covers CSRF here (see Design
-  notes), and an 8-hour session that ends in a re-login suits a desk shift.
-- **Multiple banks and roles.** Every user is a desk user of one bank.
-- **Postgres.** One SQLite file means no Docker and no setup.
-- **Deploying.** Reviewers run it locally from this README.
+`npm test` runs against a real in-memory SQLite database and saved Treasury XML,
+with no network.
 
 ## What I'd do next
 
-- **Postgres**, with `Transaction.run` handing the callback repositories bound
-  to its connection, and unique-constraint handling where one process no longer
-  serializes requests.
-- **A daily scheduler** for ingestion, with alerting when a fetch fails or the
-  curve goes stale.
-- **A live quote at execution and real fills**, moving orders from `submitted`
-  to `filled` or `cancelled`.
-- **Async scrypt or Argon2**, so hashing doesn't block the event loop.
-- **CSRF tokens and refresh tokens.**
-- **A holiday calendar** for the staleness rule.
-- **Deployment.**
+- Postgres
+- A daily ingestion scheduler with alerting
+- A live quote at execution, and real fills
+- Async scrypt or Argon2
+- CSRF and refresh tokens
+- A holiday calendar for the staleness rule
+- Deployment
 
 ## How it was built
 
-The docs came first: the architecture, the coding style, the UX spec and
-prototype, and the reviewer's prompt. Then each chunk of work was built on its
-own branch by an agent and reviewed against those docs by another agent before
-merge. The history uses merge commits, so each PR reads as a unit.
+TODO: in your own words.
