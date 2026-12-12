@@ -8,6 +8,7 @@ import { AUTH_SERVICE_TOKEN } from "../services/tokens.ts";
 import { buildTestContainer } from "../testing/testContainer.ts";
 
 const DEMO = { email: "demo@modernfi.test", password: "demo1234" };
+const NEW_USER = { email: "new.user@example.test", password: "correct-horse" };
 
 interface TrpcErrorBody {
   error: { message: string; data: { code: string; reason: string | null } };
@@ -29,6 +30,13 @@ const login = (server: FastifyInstance, credentials: typeof DEMO) =>
   server.inject({
     method: "POST",
     url: "/trpc/auth.login",
+    payload: credentials,
+  });
+
+const register = (server: FastifyInstance, credentials: typeof DEMO) =>
+  server.inject({
+    method: "POST",
+    url: "/trpc/auth.register",
     payload: credentials,
   });
 
@@ -56,6 +64,78 @@ const errorOf = (body: string) => {
     reason: error.data.reason,
   };
 };
+
+describe("auth.register", () => {
+  it("creates the user, sets the session cookie and auth.me returns the email", async () => {
+    const server = await serverFor(buildDemoContainer());
+
+    const response = await register(server, NEW_USER);
+
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body).result.data).toEqual({
+      email: NEW_USER.email,
+    });
+    const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
+    expect(cookie).toMatchObject({
+      path: "/",
+      httpOnly: true,
+      sameSite: "Lax",
+      maxAge: 8 * 60 * 60,
+    });
+    const meResponse = await me(server, cookie?.value);
+    expect(JSON.parse(meResponse.body).result.data).toEqual({
+      email: NEW_USER.email,
+    });
+  });
+
+  it("the new user can then log in", async () => {
+    const server = await serverFor(buildDemoContainer());
+    await register(server, NEW_USER);
+
+    const response = await login(server, NEW_USER);
+
+    expect(response.statusCode).toBe(200);
+  });
+
+  it("an email that already has a user, in any case, is a CONFLICT with no cookie", async () => {
+    const server = await serverFor(buildDemoContainer());
+
+    const response = await register(server, {
+      ...NEW_USER,
+      email: "DEMO@modernfi.test",
+    });
+
+    expect(response.statusCode).toBe(409);
+    expect(errorOf(response.body)).toEqual({
+      message: "An account with that email already exists.",
+      code: "CONFLICT",
+      reason: "EmailTakenError",
+    });
+    expect(response.cookies).toEqual([]);
+  });
+
+  it("rejects a password under 8 characters and a malformed email before creating a user", async () => {
+    const server = await serverFor(buildDemoContainer());
+
+    const shortPassword = await register(server, {
+      ...NEW_USER,
+      password: "1234567",
+    });
+    const malformedEmail = await register(server, {
+      ...NEW_USER,
+      email: "new.user@",
+    });
+
+    expect(shortPassword.statusCode).toBe(400);
+    expect(errorOf(shortPassword.body).code).toBe("BAD_REQUEST");
+    expect(malformedEmail.statusCode).toBe(400);
+    expect(errorOf(malformedEmail.body).code).toBe("BAD_REQUEST");
+    expect(shortPassword.cookies).toEqual([]);
+    expect(malformedEmail.cookies).toEqual([]);
+    const loginAfter = await login(server, NEW_USER);
+    expect(loginAfter.statusCode).toBe(401);
+  });
+});
 
 describe("auth.login", () => {
   it("correct credentials set an httpOnly session cookie and auth.me returns the email", async () => {

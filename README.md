@@ -37,3 +37,11 @@ Optional settings are listed in `.env.example`.
 See [`docs/architecture.md`](docs/architecture.md) and [`docs/coding-style.md`](docs/coding-style.md).
 
 ## What I cut and why
+
+- **Signup says when an email is already registered.** Create account answers a
+  taken email with "An account with that email already exists.", so anyone can
+  check which emails have users (Sign in, by contrast, gives one message for an
+  unknown email and a wrong password). That's fine for a demo with made-up
+  users. The safer flow answers every signup the same way ("Check your email to
+  finish") and emails the address owner instead, which needs email delivery
+  and verification, both cut here.

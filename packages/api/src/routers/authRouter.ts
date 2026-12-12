@@ -1,6 +1,10 @@
+import { registerInput } from "@treasury-chest/common";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { InvalidCredentialsError } from "../services/errors.ts";
+import {
+  EmailTakenError,
+  InvalidCredentialsError,
+} from "../services/errors.ts";
 import { protectedProcedure, publicProcedure, router } from "../trpc.ts";
 
 // Plain strings, not z.email(): a malformed email must get the same
@@ -11,6 +15,25 @@ const loginInput = z.object({
 });
 
 export const authRouter = router({
+  register: publicProcedure
+    .input(registerInput)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { user, token } = await ctx.services.authService.register(input);
+        ctx.sessionCookie.set(token);
+        return { email: user.email };
+      } catch (error) {
+        if (error instanceof EmailTakenError) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: error.message,
+            cause: error,
+          });
+        }
+        throw error;
+      }
+    }),
+
   login: publicProcedure.input(loginInput).mutation(async ({ ctx, input }) => {
     try {
       const { user, token } = await ctx.services.authService.login(input);

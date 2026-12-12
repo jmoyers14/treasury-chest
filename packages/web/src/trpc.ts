@@ -14,6 +14,10 @@ const MAX_RETRIES = 3;
 export const isUnauthorized = (error: unknown): boolean =>
   error instanceof TRPCClientError && error.data?.code === "UNAUTHORIZED";
 
+/** The domain error's name the API sends as `data.reason`, or null for any other failure. */
+export const reasonOf = (error: unknown): string | null =>
+  error instanceof TRPCClientError ? (error.data?.reason ?? null) : null;
+
 /**
  * Drops every cached query but `auth.me`, then refetches `auth.me`. With the
  * cookie gone it fails UNAUTHORIZED and App shows Sign in. Keeping `auth.me`

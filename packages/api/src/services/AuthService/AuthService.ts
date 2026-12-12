@@ -13,9 +13,11 @@ export interface Session {
   token: string;
 }
 
-/** Who the user is: the demo account, password checks and session tokens. */
+/** Who the user is: the demo account, registration, password checks and session tokens. */
 export interface AuthService {
   ensureDemoUser(): User;
+  /** Creates a user and issues a session token, as login does; throws EmailTakenError. */
+  register(credentials: Credentials): Promise<Session>;
   /** Checks the password and issues a session token; throws InvalidCredentialsError. */
   login(credentials: Credentials): Promise<Session>;
   /** The signed-in user's id, or null if the token is expired, tampered with, or the user no longer exists. */
