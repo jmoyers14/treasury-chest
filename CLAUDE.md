@@ -29,9 +29,9 @@ Screen-level detail (layouts, copy, states) is in `docs/ux.md`.
   (gray; cancelling isn't a failure). Never use them for decoration, and never
   use the primary blue to mean up or down.
 - Every financial number (yields, amounts, bps, dates, times, terms like `10Y`)
-  uses `font-mono tabular-nums` and right-aligns in tables. Format with
-  `common`'s helpers: yields to 2 decimals with `%` (`4.15%`), changes signed
-  (`+3 bps`), amounts USD with separators (`$5,000,000`).
+  uses `font-mono tabular-nums` and right-aligns in tables. Yields to 2
+  decimals with `%` (`4.15%`), changes signed (`+3 bps`), amounts USD with
+  separators (`$5,000,000`); the formatters live in `common`, never the web.
 - IBM Plex Sans: headings 600, UI text 400/500. No display or decorative fonts.
 - `rounded-control` (6px) on buttons and inputs, `rounded-card` (8px) on cards.
   1px borders, no heavy shadows, no pill buttons. Focusable controls use the
