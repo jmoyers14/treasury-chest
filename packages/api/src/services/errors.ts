@@ -9,3 +9,6 @@ export class DomainError extends Error {
     this.name = new.target.name;
   }
 }
+
+/** Treasury's feed couldn't be fetched: the network failed, it timed out, or it answered with an error status. */
+export class TreasuryUnavailableError extends DomainError {}
