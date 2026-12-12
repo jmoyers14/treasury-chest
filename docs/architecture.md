@@ -141,6 +141,10 @@ packages/
 
 - Each service, repository and port is an **interface plus an `Impl`**, so
   callers depend on the interface and the `Impl` is free to change behind it.
+  Each one puts the two in separate files in its own folder (rule 4 under
+  Services): `data-access/Transaction/{Transaction,TransactionImpl}.ts`,
+  `integrations/Clock/{Clock,SystemClock}.ts`. A port's adapter is named for
+  what it talks to (`SystemClock`, `TreasuryXmlSource`), not `Impl`.
 - Tokens live in a `tokens.ts` next to each layer, separate from registration.
 - Registration lives in the composition root, `packages/api/src/container.ts`,
   in a child container.
@@ -276,8 +280,13 @@ place with rules of its own.
    }
    ```
 
-4. **A file exports its interface and its `Impl`, and nothing else.** Callers
-   and the edges depend on the interface. Only `container.ts` names the `Impl`.
+4. **Each service and repository gets its own folder, with the interface and
+   the `Impl` in separate files:** `services/OrderService/OrderService.ts` and
+   `OrderServiceImpl.ts`; `data-access/repositories/OrderRepository/OrderRepository.ts`
+   and `OrderRepositoryImpl.ts`. The interface file also holds the DTOs and
+   input types the interface names. Tests sit next to the `Impl`
+   (`OrderServiceImpl.test.ts`). Callers and the edges import the interface
+   file. Only `container.ts` imports an `Impl`.
 
 ## Data model (SQLite)
 
@@ -538,8 +547,9 @@ under Assumptions.
 
 ## Auth and the user seam
 
-**v1:** on startup, `userService.ensureDemoUser()` creates
-`demo@modernfi.test` / `demo1234` if there are no users. The tRPC context
+**v1:** on startup, `userService.ensureDemoUser()` looks up
+`demo@modernfi.test` by email, creates it (password `demo1234`) if it's
+missing, and returns it, so startup can hand its id to `resolveUserId`. The tRPC context
 resolves `ctx.userId` in **one function**, `resolveUserId(req)`, which for now
 returns the demo user. `protectedProcedure` requires `ctx.userId`. Every order
 query is filtered by that user id in the repository.

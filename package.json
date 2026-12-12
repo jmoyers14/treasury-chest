@@ -1,0 +1,29 @@
+{
+  "name": "treasury-chest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/common",
+    "packages/api",
+    "packages/web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors blue,green \"npm run dev -w @treasury-chest/api\" \"npm run dev -w @treasury-chest/web\"",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write --unsafe .",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "concurrently": "10.1.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  }
+}
