@@ -1,12 +1,13 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { z } from "zod";
 
 // Worked out from this file, never from cwd: `npm run dev` starts in
 // packages/api while scripts start at the root, and a cwd-relative path would
 // quietly create a second database.
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const DEFAULT_DATABASE_PATH = "data/app.db";
-const DEFAULT_PORT = 3000;
+const PORT_SCHEMA = z.coerce.number().int().positive().default(3000);
 
 export interface ServerConfig {
   databasePath: string;
@@ -19,5 +20,5 @@ export const databasePathFor = (env: NodeJS.ProcessEnv): string =>
 
 export const serverConfigFor = (env: NodeJS.ProcessEnv): ServerConfig => ({
   databasePath: databasePathFor(env),
-  port: env.PORT ? Number(env.PORT) : DEFAULT_PORT,
+  port: PORT_SCHEMA.parse(env.PORT),
 });
