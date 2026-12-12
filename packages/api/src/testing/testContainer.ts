@@ -9,8 +9,8 @@ import { FixedClock } from "./FixedClock.ts";
 import { FixtureCurveSource } from "./FixtureCurveSource.ts";
 import { RecordingLogger } from "./RecordingLogger.ts";
 
-// A Monday after every fixture day (latest: Friday 2026-12-11), so rate
-// staleness checks see a past asOf, and "Friday's rates on a Monday" is the default.
+// A Monday after every fixture day (latest: Friday 2026-12-11), so every
+// stored asOf is in the past and the newest is the previous business day.
 export const TEST_NOW = new Date("2026-12-14T15:00:00Z");
 
 /**

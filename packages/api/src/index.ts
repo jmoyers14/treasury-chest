@@ -43,8 +43,8 @@ const main = async (): Promise<void> => {
   await server.listen({ port, host: "127.0.0.1" });
 
   // In the background, after listen: the server serves what is stored while
-  // Treasury is fetched, and a failed fetch is logged, never fatal. Retry
-  // (curves.refresh) runs it again.
+  // Treasury is fetched, and a failed fetch is logged, never fatal.
+  // curves.refresh runs it again.
   container
     .resolve<IngestionService>(INGESTION_SERVICE_TOKEN)
     .run()

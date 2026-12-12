@@ -32,8 +32,8 @@ export const createContextFactory = ({
 }: ContextOptions) => {
   const services = servicesFrom(container);
 
-  // The one place a request becomes a user. v1 runs everyone as the demo
-  // user; the login chunk replaces only this function.
+  // The one place a request becomes a user: every request runs as the demo
+  // user.
   const resolveUserId = (_req: FastifyRequest): string | null => demoUserId;
 
   return ({ req }: CreateFastifyContextOptions): Context => ({

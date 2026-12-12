@@ -3,6 +3,6 @@ import type { Curve } from "../../data-access/repositories/CurveRepository/Curve
 export interface CurveService {
   /** The curve the desk prices against; null until the first ingestion succeeds. */
   latest(): Curve | null;
-  /** The newest curve on or before `date` (YYYY-MM-DD), for overlays such as "1 year ago". */
+  /** The newest curve on or before `date` (YYYY-MM-DD); a weekend or holiday gives the last day Treasury published before it. */
   onOrBefore(date: string): Curve | null;
 }

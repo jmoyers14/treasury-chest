@@ -66,8 +66,8 @@ export class IngestionServiceImpl implements IngestionService {
   ) {}
 
   run(): Promise<IngestionSummary> {
-    // Startup, `curves.refresh` and a double-clicked Retry can overlap; they
-    // share one run so Treasury is fetched once and days are stored once.
+    // Startup and curves.refresh (or two refreshes) can overlap; they share
+    // one run so Treasury is fetched once and days are stored once.
     if (!this.inFlight) {
       this.inFlight = this.ingest().finally(() => {
         this.inFlight = null;
@@ -94,8 +94,8 @@ export class IngestionServiceImpl implements IngestionService {
   }
 
   /**
-   * An empty DB gets the current and previous year, so the "1 year ago"
-   * overlay has data even in early January. Otherwise every month from the
+   * An empty DB gets the current and previous year, so a full year of
+   * history is stored even in early January. Otherwise every month from the
    * latest stored day through this one: re-fetching the current month is how
    * a revision to a stored day is seen.
    */
