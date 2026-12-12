@@ -16,6 +16,7 @@
     "@treasury-chest/common": "*",
     "@trpc/server": "11.36.14",
     "better-sqlite3": "13.2.0",
+    "fast-xml-parser": "5.12.1",
     "fastify": "5.12.9",
     "reflect-metadata": "0.2.2",
     "tsyringe": "4.10.0",
