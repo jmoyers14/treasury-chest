@@ -54,9 +54,9 @@ history**.
 3. Click **Place order**. The order appears at the top of history with the
    yield and the curve date that priced it, marked **Submitted**.
 
-If Treasury published a new curve after your page loaded, the order isn't
-placed. The ticket shows "Rates updated: 3M is now 4.41%. Confirm?" with the
-new curve already on screen. **Confirm** places it at the new yield; **Cancel**
+If the curve changed after your page loaded (Treasury published a new close or
+revised the one you saw), the order isn't placed. The ticket shows "Rates
+updated: 3M is now 4.41%. Confirm?" with the new curve already on screen. **Confirm** places it at the new yield; **Cancel**
 keeps the form on the new curve without placing anything.
 
 ## Assumptions
@@ -87,7 +87,8 @@ and states are in [`docs/ux.md`](docs/ux.md) and the [clickable
 prototype](https://claude.ai/artifact/VLYYd7CBBEi1JmGw1sQSCR).
 
 - **The server prices every order.** The client sends a term, an amount, the id
-  of the curve it showed and an idempotency key, never a yield or a user id.
+  of the curve it showed and an idempotency key, never a yield or a user id. The
+  input schema is strict, so a request that sends either is a 400.
 - **Curves never change.** A Treasury revision is stored as a new curve, so an
   order always points at the numbers that priced it. If the curve moved since
   the page loaded, the order is refused with a 409 and the user confirms the
