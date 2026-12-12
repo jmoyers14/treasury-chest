@@ -1,4 +1,9 @@
 export {
+  MIN_PASSWORD_LENGTH,
+  type RegisterInput,
+  registerInput,
+} from "./auth.ts";
+export {
   marketDateOf,
   monthsBetween,
   type YearMonth,
