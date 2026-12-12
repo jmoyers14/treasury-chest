@@ -1,8 +1,12 @@
 import { buildContainer } from "./container.ts";
 import { randomBytes } from "node:crypto";
 import { serverConfigFor } from "./config.ts";
+import type { IngestionService } from "./services/IngestionService/IngestionService.ts";
 import { buildServer } from "./server.ts";
-import { USER_SERVICE_TOKEN } from "./services/tokens.ts";
+import {
+  INGESTION_SERVICE_TOKEN,
+  USER_SERVICE_TOKEN,
+} from "./services/tokens.ts";
 import type { UserService } from "./services/UserService/UserService.ts";
 
 const main = async (): Promise<void> => {
@@ -27,6 +31,17 @@ const main = async (): Promise<void> => {
   }
 
   await server.listen({ port, host: "127.0.0.1" });
+
+  // In the background, after listen: the server serves what is stored while
+  // Treasury is fetched, and a failed fetch is logged, never fatal.
+  // curves.refresh runs it again.
+  container
+    .resolve<IngestionService>(INGESTION_SERVICE_TOKEN)
+    .run()
+    .then(
+      (summary) => server.log.info(summary, "ingestion finished"),
+      (error: unknown) => server.log.error({ err: error }, "ingestion failed"),
+    );
 };
 
 main().catch((error: unknown) => {

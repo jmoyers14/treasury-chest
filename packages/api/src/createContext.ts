@@ -2,12 +2,16 @@ import type { CookieSerializeOptions } from "@fastify/cookie";
 import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { DependencyContainer } from "tsyringe";
-import type { Context, SessionCookie } from "./context.ts";
+import type { Context, Services, SessionCookie } from "./context.ts";
+import type { CurveService } from "./services/CurveService/CurveService.ts";
+import type { IngestionService } from "./services/IngestionService/IngestionService.ts";
 import {
   SESSION_DURATION_SECONDS,
   type SessionService,
 } from "./services/SessionService/SessionService.ts";
 import {
+  CURVE_SERVICE_TOKEN,
+  INGESTION_SERVICE_TOKEN,
   SESSION_SERVICE_TOKEN,
   USER_SERVICE_TOKEN,
 } from "./services/tokens.ts";
@@ -21,15 +25,22 @@ export interface ContextOptions {
   isSecureCookie: boolean;
 }
 
+/** Everything a procedure may call, resolved once per process. */
+export const servicesFrom = (container: DependencyContainer): Services => ({
+  userService: container.resolve<UserService>(USER_SERVICE_TOKEN),
+  sessionService: container.resolve<SessionService>(SESSION_SERVICE_TOKEN),
+  curveService: container.resolve<CurveService>(CURVE_SERVICE_TOKEN),
+  ingestionService: container.resolve<IngestionService>(
+    INGESTION_SERVICE_TOKEN,
+  ),
+});
+
 /** Lives apart from the Context type so only the server entry imports the container. */
 export const createContextFactory = ({
   container,
   isSecureCookie,
 }: ContextOptions) => {
-  const services = {
-    userService: container.resolve<UserService>(USER_SERVICE_TOKEN),
-    sessionService: container.resolve<SessionService>(SESSION_SERVICE_TOKEN),
-  };
+  const services = servicesFrom(container);
   const cookieOptions: CookieSerializeOptions = {
     path: "/",
     httpOnly: true,

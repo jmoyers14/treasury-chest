@@ -70,7 +70,7 @@ export class UserServiceImpl implements UserService {
   }
 }
 
-/** Stored as `scrypt$<saltB64>$<hashB64>`. */
+/** Stored as `scrypt$<saltB64>$<hashB64>`: the salt travels with the hash, so this one string is enough to verify a password. */
 const hashFor = (password: string): string => {
   const salt = randomBytes(SALT_BYTES);
   const hash = scryptSync(password, salt, HASH_BYTES);
