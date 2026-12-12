@@ -1,7 +1,8 @@
 import { formatMarketDate, type Term } from "@treasury-chest/common";
 import { CircleAlert } from "lucide-react";
-import { CurveChart } from "./CurveChart.tsx";
+import { CurveChart, type OverlayLine } from "./CurveChart.tsx";
 import { type CurveFailure, useLatestCurve } from "./useLatestCurve.ts";
+import { type Overlay, useOverlays } from "./useOverlays.ts";
 
 interface CurveCardProps {
   selectedTerm: Term;
@@ -22,6 +23,14 @@ const FAILURE_COPY: Record<CurveFailure, { title: string; body: string }> = {
 /** Today's yield curve; clicking a term selects it for the order ticket. */
 export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
   const state = useLatestCurve();
+  const overlays = useOverlays(
+    state.status === "ready" ? state.curve.asOf : null,
+  );
+  const overlayLines = overlays.flatMap((overlay): OverlayLine[] =>
+    overlay.state.status === "shown"
+      ? [{ ...overlay, curve: overlay.state.curve }]
+      : [],
+  );
 
   return (
     <section className="min-w-0 rounded-card border border-line bg-card px-5 pt-5 pb-4">
@@ -38,6 +47,7 @@ export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
             the close.
           </p>
         </div>
+        {state.status === "ready" && <OverlayToggles overlays={overlays} />}
       </div>
 
       {state.status === "loading" && (
@@ -71,6 +81,7 @@ export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
           <div className="mt-4">
             <CurveChart
               curve={state.curve}
+              overlays={overlayLines}
               selectedTerm={selectedTerm}
               onSelectTerm={onSelectTerm}
             />
@@ -82,4 +93,54 @@ export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
       )}
     </section>
   );
+};
+
+const OverlayToggles = ({ overlays }: { overlays: Overlay[] }) => (
+  <fieldset className="flex flex-col items-end gap-1">
+    <legend className="sr-only">Compare with</legend>
+    {overlays.map((overlay) => (
+      <label
+        key={overlay.id}
+        className="flex cursor-pointer items-center gap-2 text-[13px] text-body"
+      >
+        <input
+          type="checkbox"
+          checked={overlay.isChecked}
+          onChange={overlay.toggle}
+          className="focus-ring size-4 cursor-pointer accent-action"
+        />
+        <svg width="22" height="2" aria-hidden="true" className="flex-none">
+          <line
+            x1="0"
+            y1="1"
+            x2="22"
+            y2="1"
+            stroke="var(--color-series-compare)"
+            strokeWidth="2"
+            strokeDasharray={overlay.strokeDasharray}
+          />
+        </svg>
+        {overlay.label}
+      </label>
+    ))}
+    {overlays.map((overlay) => (
+      <OverlayNote key={overlay.id} overlay={overlay} />
+    ))}
+  </fieldset>
+);
+
+const OverlayNote = ({ overlay }: { overlay: Overlay }) => {
+  if (overlay.state.status === "missing") {
+    return (
+      <p className="text-xs text-muted">No stored curve for {overlay.label}.</p>
+    );
+  }
+  if (overlay.state.status === "failed") {
+    return (
+      <p className="text-xs text-muted">
+        Couldn't load the curve for {overlay.label}.
+      </p>
+    );
+  }
+  return null;
 };

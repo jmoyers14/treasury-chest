@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import type { Curve } from "./useLatestCurve.ts";
+import type { OverlayDefinition, OverlayId } from "./useOverlays.ts";
 import { yieldAxisFor } from "./yieldAxis.ts";
 
 // Fixed pixel margins let the term buttons sit exactly over the plot area at
@@ -29,26 +30,37 @@ const LABEL_OVERHANG = 14;
 
 const AXIS_FONT = { fontSize: 11, fontFamily: "var(--font-mono)" };
 
+/** A comparison curve drawn under today's. */
+export interface OverlayLine extends OverlayDefinition {
+  curve: Curve;
+}
+
 interface CurveChartProps {
   curve: Curve;
+  overlays: OverlayLine[];
   selectedTerm: Term;
   onSelectTerm: (term: Term) => void;
 }
 
-interface ChartRow {
-  term: Term;
-  /** Null for a term the day didn't publish, so the line breaks there. */
-  yieldBps: number | null;
-}
+/**
+ * One term's yields: today's under `yieldBps`, each overlay's under its id.
+ * Null for a term a day didn't publish, so that line breaks there.
+ */
+type ChartRow = { term: Term; yieldBps: number | null } & Partial<
+  Record<OverlayId, number | null>
+>;
 
 export const CurveChart = ({
   curve,
+  overlays,
   selectedTerm,
   onSelectTerm,
 }: CurveChartProps) => {
-  const rows = rowsFor(curve);
+  const rows = rowsFor(curve, overlays);
   const { domainBps, ticksBps } = yieldAxisFor(
-    curve.points.map((point) => point.yieldBps),
+    [curve, ...overlays.map((overlay) => overlay.curve)].flatMap((shown) =>
+      shown.points.map((point) => point.yieldBps),
+    ),
   );
   const selectedYieldBps =
     rows.find((row) => row.term === selectedTerm)?.yieldBps ?? null;
@@ -89,6 +101,19 @@ export const CurveChart = ({
             stroke="var(--color-primary-200)"
             strokeWidth={1}
           />
+          {overlays.map((overlay) => (
+            <Line
+              key={overlay.id}
+              dataKey={overlay.id}
+              connectNulls={false}
+              stroke="var(--color-series-compare)"
+              strokeWidth={1.5}
+              strokeDasharray={overlay.strokeDasharray}
+              dot={false}
+              activeDot={false}
+              isAnimationActive={false}
+            />
+          ))}
           <Line
             dataKey="yieldBps"
             connectNulls={false}
@@ -140,12 +165,17 @@ export const CurveChart = ({
   );
 };
 
-const rowsFor = (curve: Curve): ChartRow[] =>
-  TERMS.map((term) => ({
-    term,
-    yieldBps:
-      curve.points.find((point) => point.term === term)?.yieldBps ?? null,
-  }));
+const rowsFor = (curve: Curve, overlays: OverlayLine[]): ChartRow[] =>
+  TERMS.map((term) => {
+    const row: ChartRow = { term, yieldBps: yieldOn(curve, term) };
+    for (const overlay of overlays) {
+      row[overlay.id] = yieldOn(overlay.curve, term);
+    }
+    return row;
+  });
+
+const yieldOn = (curve: Curve, term: Term): number | null =>
+  curve.points.find((point) => point.term === term)?.yieldBps ?? null;
 
 interface TermTickProps {
   x?: number | string;

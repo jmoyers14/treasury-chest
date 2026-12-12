@@ -153,7 +153,10 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
   While it loads, the box stays checked and the line appears when it arrives.
   If it returns `null` (nothing stored that far back), no line is drawn and a
   muted 12px note under the checkboxes reads "No stored curve for 1 year ago."
-  (or 1 month ago).
+  (or 1 month ago). If the request fails, no line is drawn and the note reads
+  "Couldn't load the curve for 1 year ago." Unchecking the box clears either
+  note. The dates come from `dateMonthsBefore` in `common`: one month before
+  Mar 31 is Feb 28.
 - **Chart** (Recharts), aspect 760:300, full card width:
   - Categorical x-axis of the 14 `TERMS`, in order, evenly spaced, mono 11px
     `series-axis`. The selected term's label is `selected-ink`, 600.
@@ -330,6 +333,7 @@ Exact strings, matching `architecture.md`:
 | History empty | No orders yet. Pick a term on the curve and place your first order. |
 | History failed | Couldn't load your orders. / Retry |
 | Overlay missing | No stored curve for {1 year ago}. |
+| Overlay failed | Couldn't load the curve for {1 year ago}. |
 | Login error | Invalid email or password |
 | Login other failure | Couldn't sign in. Try again. |
 
