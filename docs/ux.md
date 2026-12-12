@@ -23,9 +23,7 @@ Sign in ──(login chunk)──► Desk: curve · new order · order history
    └────────── Sign out ──────────┘
 ```
 
-Until the login chunk lands, the app opens straight on the Desk as the demo
-user (`architecture.md` § Auth). Sign out and the user's email in the header
-arrive with that chunk.
+The app opens on Sign in; a signed-in reload goes straight to the Desk.
 
 ## Sign in (login chunk)
 
@@ -50,8 +48,10 @@ arrive with that chunk.
 - **Use demo** fills both fields; it doesn't submit. The demo credentials are
   always shown: there is no registration and the reviewer needs them.
 - **Sign in** calls `auth.login`; while pending it reads "Signing in…" and is
-  disabled. Any failure shows one red line, "Invalid email or password", above
-  the button, and editing either field clears it.
+  disabled. A rejected login shows one red line, "Invalid email or password",
+  above the button. Any other failure (the API is down, a network error) shows
+  "Couldn't sign in. Try again." in the same place, so a server problem never
+  reads as a wrong password. Editing either field clears the line.
 - Enter in either field submits.
 
 **Auth states** (no router: the app picks Sign in or the Desk from `auth.me`):
@@ -275,6 +275,7 @@ Exact strings, matching `architecture.md`:
 | History failed | Couldn't load your orders. / Retry |
 | Overlay missing | No stored curve for {1 year ago}. |
 | Login error | Invalid email or password |
+| Login other failure | Couldn't sign in. Try again. |
 
 ## Order status
 

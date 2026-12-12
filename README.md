@@ -16,7 +16,7 @@ npm run dev
 - API: http://localhost:3000 (`/health`, tRPC at `/trpc`; the web dev server proxies `/trpc` to it)
 - Database: `data/app.db` at the repo root, created on first run. Delete it to reset.
 
-Demo user: `demo@modernfi.test` / `demo1234`. It is created on startup; for now every request runs as this user.
+Sign in as `demo@modernfi.test` / `demo1234` (the Sign in screen shows it, with a **Use demo** button). The user is created on startup. Sessions last 8 hours; without a `JWT_SECRET` in `.env` the API generates one at startup, so restarting it signs everyone out.
 
 Optional settings are listed in `.env.example`.
 
