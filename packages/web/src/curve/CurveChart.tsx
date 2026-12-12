@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { type SVGProps, useState } from "react";
 import type { Curve } from "./useLatestCurve.ts";
 import type { OverlayDefinition, OverlayId } from "./useOverlays.ts";
 import { yieldAxisFor } from "./yieldAxis.ts";
@@ -19,6 +20,12 @@ import { yieldAxisFor } from "./yieldAxis.ts";
 const MARGIN = { top: 16, right: 16, bottom: 0, left: 0 };
 const Y_AXIS_WIDTH = 52;
 const X_AXIS_HEIGHT = 32;
+
+// Below this width the 14 term labels would touch, so they're angled. Each
+// stays centered on its term's band, so the click columns still line up.
+const NARROW_CHART_PX = 450;
+const ANGLED_X_AXIS_HEIGHT = 40;
+const ANGLED_LABEL_DEGREES = -40;
 const ASPECT_RATIO = 760 / 300;
 
 // The selected yield's label sits this far above its dot, and may reach this
@@ -64,10 +71,17 @@ export const CurveChart = ({
   );
   const selectedYieldBps =
     rows.find((row) => row.term === selectedTerm)?.yieldBps ?? null;
+  const [chartWidthPx, setChartWidthPx] = useState<number | null>(null);
+  const isAngled = chartWidthPx !== null && chartWidthPx < NARROW_CHART_PX;
+  const xAxisHeight = isAngled ? ANGLED_X_AXIS_HEIGHT : X_AXIS_HEIGHT;
 
   return (
     <div className="relative">
-      <ResponsiveContainer width="100%" aspect={ASPECT_RATIO}>
+      <ResponsiveContainer
+        width="100%"
+        aspect={ASPECT_RATIO}
+        onResize={(width) => setChartWidthPx(width)}
+      >
         <LineChart data={rows} margin={MARGIN} accessibilityLayer={false}>
           <CartesianGrid
             vertical={false}
@@ -78,11 +92,15 @@ export const CurveChart = ({
             dataKey="term"
             scale="band"
             interval={0}
-            height={X_AXIS_HEIGHT}
+            height={xAxisHeight}
             axisLine={false}
             tickLine={false}
             tick={(props: TermTickProps) => (
-              <TermTick {...props} selectedTerm={selectedTerm} />
+              <TermTick
+                {...props}
+                selectedTerm={selectedTerm}
+                isAngled={isAngled}
+              />
             )}
           />
           <YAxis
@@ -145,7 +163,7 @@ export const CurveChart = ({
         className="absolute grid grid-cols-14"
         style={{
           top: 0,
-          bottom: X_AXIS_HEIGHT + MARGIN.bottom,
+          bottom: xAxisHeight + MARGIN.bottom,
           left: MARGIN.left + Y_AXIS_WIDTH,
           right: MARGIN.right,
         }}
@@ -184,18 +202,27 @@ interface TermTickProps {
 }
 
 const TermTick = ({
-  x,
-  y,
+  x = 0,
+  y = 0,
   payload,
   selectedTerm,
-}: TermTickProps & { selectedTerm: Term }) => {
+  isAngled,
+}: TermTickProps & { selectedTerm: Term; isAngled: boolean }) => {
   const isSelected = payload?.value === selectedTerm;
+  // Angled labels end at the band's center, so each still sits under its
+  // own click column.
+  const placement: SVGProps<SVGTextElement> = isAngled
+    ? {
+        dy: 10,
+        textAnchor: "end",
+        transform: `rotate(${ANGLED_LABEL_DEGREES} ${x} ${Number(y) + 6})`,
+      }
+    : { dy: 14, textAnchor: "middle" };
   return (
     <text
       x={x}
       y={y}
-      dy={14}
-      textAnchor="middle"
+      {...placement}
       {...AXIS_FONT}
       fill={
         isSelected ? "var(--color-selected-ink)" : "var(--color-series-axis)"
