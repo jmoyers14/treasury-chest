@@ -15,5 +15,3 @@ export const registerInput = z.object({
       `Use at least ${MIN_PASSWORD_LENGTH} characters.`,
     ),
 });
-
-export type RegisterInput = z.infer<typeof registerInput>;
