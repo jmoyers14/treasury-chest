@@ -1,7 +1,8 @@
 import { TERMS, type Term } from "@treasury-chest/common";
 import { inject, injectable } from "tsyringe";
 import type { Database } from "../../Database.ts";
-import { DATABASE_TOKEN } from "../../tokens.ts";
+import { DATABASE_TOKEN, TRANSACTION_TOKEN } from "../../tokens.ts";
+import type { Transaction } from "../../Transaction/Transaction.ts";
 import type { Curve, CurvePoint, CurveRepository } from "./CurveRepository.ts";
 
 interface SnapshotRow {
@@ -22,7 +23,10 @@ const NEWEST_FIRST = "ORDER BY as_of DESC, fetched_at DESC, rowid DESC LIMIT 1";
 
 @injectable()
 export class CurveRepositoryImpl implements CurveRepository {
-  constructor(@inject(DATABASE_TOKEN) private readonly db: Database) {}
+  constructor(
+    @inject(DATABASE_TOKEN) private readonly db: Database,
+    @inject(TRANSACTION_TOKEN) private readonly transaction: Transaction,
+  ) {}
 
   insert(curve: Curve): Curve {
     const insertSnapshot = this.db.prepare(
@@ -31,9 +35,9 @@ export class CurveRepositoryImpl implements CurveRepository {
     const insertPoint = this.db.prepare(
       "INSERT INTO curve_points (snapshot_id, term, yield_bps) VALUES (?, ?, ?)",
     );
-    // Never a half-written curve. Inside a service's transaction.run this
-    // becomes a savepoint.
-    this.db.transaction(() => {
+    // Never a half-written curve. Through Transaction, like every other
+    // transaction; inside a service's transaction.run it becomes a savepoint.
+    this.transaction.run(() => {
       insertSnapshot.run(
         curve.snapshotId,
         curve.asOf,
@@ -43,7 +47,7 @@ export class CurveRepositoryImpl implements CurveRepository {
       for (const point of curve.points) {
         insertPoint.run(curve.snapshotId, point.term, point.yieldBps);
       }
-    })();
+    });
     return { ...curve, points: inTermsOrder(curve.points) };
   }
 
