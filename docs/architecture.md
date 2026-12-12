@@ -538,8 +538,9 @@ under Assumptions.
 
 ## Auth and the user seam
 
-**v1:** on startup, `userService.ensureDemoUser()` creates
-`demo@modernfi.test` / `demo1234` if there are no users. The tRPC context
+**v1:** on startup, `userService.ensureDemoUser()` looks up
+`demo@modernfi.test` by email, creates it (password `demo1234`) if it's
+missing, and returns it, so startup can hand its id to `resolveUserId`. The tRPC context
 resolves `ctx.userId` in **one function**, `resolveUserId(req)`, which for now
 returns the demo user. `protectedProcedure` requires `ctx.userId`. Every order
 query is filtered by that user id in the repository.
