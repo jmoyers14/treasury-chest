@@ -113,8 +113,9 @@ export class IngestionServiceImpl implements IngestionService {
       const responses = await Promise.all(requests);
       return responses.flat();
     } catch (error) {
+      // Not logged here: every caller logs or returns the error, so logging
+      // it too would report one outage twice.
       const detail = error instanceof Error ? error.message : String(error);
-      this.logger.warn(`Couldn't fetch Treasury's feed: ${detail}`);
       throw new TreasuryUnavailableError(
         `Couldn't fetch Treasury's feed: ${detail}`,
       );

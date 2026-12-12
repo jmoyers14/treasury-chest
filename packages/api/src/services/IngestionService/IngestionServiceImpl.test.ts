@@ -222,15 +222,13 @@ describe("IngestionService.run", () => {
     ]);
   });
 
-  it("reports an unreachable Treasury as TreasuryUnavailableError and stores nothing", async () => {
+  it("reports an unreachable Treasury as TreasuryUnavailableError, stores nothing and leaves logging to the caller", async () => {
     const container = buildTestContainer();
 
     const result = runIngestion(container, new UnreachableCurveSource());
 
     await expect(result).rejects.toBeInstanceOf(TreasuryUnavailableError);
     expect(curveServiceIn(container).latest()).toBeNull();
-    expect(loggerIn(container).messages).toEqual([
-      expect.stringContaining("Couldn't fetch Treasury's feed"),
-    ]);
+    expect(loggerIn(container).messages).toEqual([]);
   });
 });
