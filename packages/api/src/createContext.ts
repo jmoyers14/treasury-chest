@@ -44,7 +44,13 @@ export const createContextFactory = ({
     if (!token) {
       return null;
     }
-    return services.sessionService.userIdFor(token);
+    const userId = await services.sessionService.userIdFor(token);
+    if (!userId) {
+      return null;
+    }
+    // A validly signed token can outlive its user: deleting data/app.db (the
+    // documented reset) recreates the demo user under a new id.
+    return services.userService.byId(userId) ? userId : null;
   };
 
   const sessionCookieFor = (res: FastifyReply): SessionCookie => ({

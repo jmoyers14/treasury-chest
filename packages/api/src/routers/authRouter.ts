@@ -36,8 +36,9 @@ export const authRouter = router({
 
   me: protectedProcedure.query(({ ctx }) => {
     const user = ctx.services.userService.byId(ctx.userId);
+    // resolveUserId only sets ctx.userId for a user that exists.
     if (!user) {
-      throw new TRPCError({ code: "UNAUTHORIZED" });
+      throw new Error(`No user for a resolved user id: ${ctx.userId}`);
     }
     return { email: user.email };
   }),

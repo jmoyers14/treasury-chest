@@ -182,6 +182,16 @@ describe("protected procedures", () => {
     expect(expired.statusCode).toBe(401);
     expect(errorOf(expired.body).code).toBe("UNAUTHORIZED");
   });
+  it("are UNAUTHORIZED when the token's user no longer exists", async () => {
+    // Same secret, fresh database: like deleting data/app.db and restarting.
+    const token = await sessionTokenFrom(await serverFor(buildDemoContainer()));
+    const resetServer = await serverFor(buildDemoContainer());
+
+    const response = await me(resetServer, token);
+
+    expect(response.statusCode).toBe(401);
+    expect(errorOf(response.body).code).toBe("UNAUTHORIZED");
+  });
 });
 
 describe("auth.logout", () => {
