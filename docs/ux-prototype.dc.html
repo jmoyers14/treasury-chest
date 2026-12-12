@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Treasury Chest: desk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F9FAFB}
+a{color:#22508C}a:hover{color:#1A3F70}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.btn{font:500 14px "IBM Plex Sans",sans-serif;border-radius:6px;border:1px solid #2B63AB;background:#2B63AB;color:#fff;height:40px;padding:0 16px;cursor:pointer}
+.btn:hover{background:#22508C}.btn:disabled{background:#CFD3D8;border-color:#CFD3D8;color:#555D68;cursor:not-allowed}
+.btn2{font:500 14px "IBM Plex Sans",sans-serif;border-radius:6px;border:1px solid #CFD3D8;background:#fff;color:#3F4650;height:40px;padding:0 14px;cursor:pointer}
+.btn2:hover{background:#F3F5F6}
+.field{font:400 14px "IBM Plex Sans",sans-serif;border:1px solid #CFD3D8;border-radius:6px;height:40px;padding:0 10px;background:#fff;color:#161B22;width:100%;box-sizing:border-box}
+.btn:focus-visible,.btn2:focus-visible,.field:focus-visible,.col:focus-visible,.lnk:focus-visible{outline:2px solid #5089D2;outline-offset:2px}
+.col{background:transparent;border:0;margin:0;padding:0;cursor:pointer;border-radius:4px}.col:hover{background:rgba(43,99,171,.06)}
+.lnk{background:none;border:0;padding:0;font:500 13px "IBM Plex Sans",sans-serif;color:#22508C;cursor:pointer}.lnk:hover{text-decoration:underline}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t th,.t td{border-bottom:1px solid #F3F5F6;padding:10px 12px}.t tbody tr:last-child td{border-bottom:0}
+.skel{background:#F3F5F6;border-radius:4px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F9FAFB; font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif; color: #3F4650; font-size: 14px">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E5E8EB">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 10px; color: #161B22">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B63AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+        <span style="font-weight: 600; font-size: 16px">Treasury Chest</span>
+        <span style="color: #555D68; font-size: 13px; border-left: 1px solid #E5E8EB; padding-left: 10px">Liquidity desk</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px; font-size: 13px">
+        <span style="color: #555D68">demo@modernfi.test</span>
+        <a href="ux-prototype-login.dc.html" style="font-weight: 500">Sign out</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+
+      <section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E8EB; border-radius: 8px; padding: 20px 20px 16px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+          <div>
+            <h1 style="margin: 0; font-size: 18px; font-weight: 600; color: #161B22">Indicative yields<sc-if value="{{hasCurve}}" hint-placeholder-val="{{ true }}">: as of <span class="mono" style="font-weight: 500">{{asOfLabel}}</span> close</sc-if></h1>
+            <p style="margin: 4px 0 0; font-size: 13px; color: #555D68">US Treasury par yield curve, published once per business day after the close.</p>
+          </div>
+          <sc-if value="{{showOverlayToggles}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 16px; font-size: 13px; color: #3F4650; padding-top: 2px">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer"><input type="checkbox" checked="{{showMonth}}" onChange="{{toggleMonth}}" style="accent-color: #2B63AB; margin: 0">
+                <svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#9FA5AD" stroke-width="2" stroke-dasharray="6 3"></line></svg>1 month ago</label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer"><input type="checkbox" checked="{{showYear}}" onChange="{{toggleYear}}" style="accent-color: #2B63AB; margin: 0">
+                <svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#9FA5AD" stroke-width="2" stroke-dasharray="2 3"></line></svg>1 year ago</label>
+            </div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{compareActive}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #F3F5F6; border-radius: 6px; padding: 8px 12px; font-size: 13px">
+            <svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#9FA5AD" stroke-width="2" stroke-dasharray="6 3"></line></svg>
+            <span>Curve that priced your <span class="mono">{{cmp.term}}</span> order, <span class="mono">{{cmp.asOf}}</span> close: <span class="mono">{{cmp.then}}</span> then, <span class="mono">{{cmp.now}}</span> now,</span>
+            <span class="mono" style="font-weight: 500; color: {{cmp.deltaColor}}">{{cmp.delta}}</span>
+            <button class="lnk" onClick="{{clearCompare}}" style="margin-left: auto">Back to overlays</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+          <div class="skel" style="margin-top: 16px; aspect-ratio: 760 / 300; display: flex; align-items: center; justify-content: center; color: #555D68; font-size: 13px">Loading the latest curve…</div>
+        </sc-if>
+
+        <sc-if value="{{isDown}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 16px; aspect-ratio: 760 / 300; border: 1px dashed #CFD3D8; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B6212A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+            <div style="font-weight: 600; color: #161B22">Couldn't reach the US Treasury feed</div>
+            <div style="color: #555D68; font-size: 13px; max-width: 420px">There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again.</div>
+            <button class="btn" onClick="{{retry}}" disabled="{{isRetrying}}" style="margin-top: 4px">{{retryLabel}}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hasCurve}}" hint-placeholder-val="{{ true }}">
+          <div style="position: relative; margin-top: 16px">
+            <svg viewBox="0 0 760 300" style="display: block; width: 100%; height: auto" role="img" aria-label="Yield curve by term">
+              <sc-for list="{{grid}}" as="g" hint-placeholder-count="5">
+                <line x1="52" x2="744" y1="{{g.y}}" y2="{{g.y}}" stroke="#F3F5F6" stroke-width="1"></line>
+                <text x="44" y="{{g.ty}}" text-anchor="end" font-size="11" fill="#6E7781" font-family="IBM Plex Mono, monospace">{{g.label}}</text>
+              </sc-for>
+              <sc-for list="{{xTicks}}" as="x" hint-placeholder-count="14">
+                <text x="{{x.x}}" y="290" text-anchor="middle" font-size="11" fill="{{x.fill}}" font-weight="{{x.weight}}" font-family="IBM Plex Mono, monospace">{{x.term}}</text>
+              </sc-for>
+              <line x1="{{selX}}" x2="{{selX}}" y1="16" y2="264" stroke="#C0D5F2" stroke-width="1"></line>
+              <sc-if value="{{showYearPath}}" hint-placeholder-val="{{ false }}"><path d="{{yearPath}}" fill="none" stroke="#9FA5AD" stroke-width="1.75" stroke-dasharray="2 4" stroke-linecap="round"></path></sc-if>
+              <sc-if value="{{showMonthPath}}" hint-placeholder-val="{{ false }}"><path d="{{monthPath}}" fill="none" stroke="#9FA5AD" stroke-width="1.75" stroke-dasharray="6 4"></path></sc-if>
+              <sc-if value="{{compareActive}}" hint-placeholder-val="{{ false }}"><path d="{{cmpPath}}" fill="none" stroke="#9FA5AD" stroke-width="1.75" stroke-dasharray="6 4"></path></sc-if>
+              <path d="{{curPath}}" fill="none" stroke="#2B63AB" stroke-width="2.5" stroke-linejoin="round"></path>
+              <sc-for list="{{dots}}" as="d" hint-placeholder-count="14">
+                <circle cx="{{d.x}}" cy="{{d.y}}" r="{{d.r}}" fill="{{d.fill}}" stroke="#2B63AB" stroke-width="2"></circle>
+              </sc-for>
+              <sc-if value="{{hasSelYield}}" hint-placeholder-val="{{ true }}">
+                <rect x="{{selLabelX}}" y="{{selLabelY}}" width="56" height="22" rx="4" fill="#122F54"></rect>
+                <text x="{{selX}}" y="{{selTextY}}" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="500" font-family="IBM Plex Mono, monospace">{{selYield}}</text>
+              </sc-if>
+            </svg>
+            <div style="position: absolute; left: 6.842%; width: 91.053%; top: 0; height: 88%; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr))">
+              <sc-for list="{{cols}}" as="c" hint-placeholder-count="14">
+                <button class="col" onClick="{{c.pick}}" aria-label="{{c.aria}}" title="{{c.aria}}"></button>
+              </sc-for>
+            </div>
+          </div>
+          <p style="margin: 8px 0 0; font-size: 12px; color: #555D68">Click a term on the curve to use it in your order.</p>
+        </sc-if>
+      </section>
+
+      <section style="flex: 1 1 300px; max-width: 100%; background: #FFFFFF; border: 1px solid #E5E8EB; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #161B22">New order</h2>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="term" style="font-size: 13px; font-weight: 500; color: #3F4650">Term</label>
+          <select id="term" class="field mono" value="{{term}}" onChange="{{changeTerm}}" disabled="{{formLocked}}">
+            <sc-for list="{{termOptions}}" as="o" hint-placeholder-count="14"><option value="{{o.term}}">{{o.label}}</option></sc-for>
+          </select>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="amount" style="font-size: 13px; font-weight: 500; color: #3F4650">Amount</label>
+          <div style="position: relative">
+            <span class="mono" style="position: absolute; left: 10px; top: 11px; color: #555D68">$</span>
+            <input id="amount" class="field mono" inputmode="numeric" placeholder="5,000,000" value="{{amountText}}" onChange="{{changeAmount}}" disabled="{{formLocked}}" style="padding-left: 22px; text-align: right">
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{quick}}" as="q" hint-placeholder-count="4"><button class="btn2 mono" onClick="{{q.pick}}" disabled="{{formLocked}}" style="height: 28px; padding: 0 10px; font-size: 12px">{{q.label}}</button></sc-for>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid #F3F5F6; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="color: #555D68; font-size: 13px">Indicative yield</span>
+            <span class="mono" style="font-size: 22px; font-weight: 500; color: #161B22">{{tYield}}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="color: #555D68; font-size: 13px">Estimated interest</span>
+            <span class="mono" style="font-size: 15px; color: #161B22">{{tInterest}}</span>
+          </div>
+          <div style="font-size: 12px; color: #555D68">{{tNote}}</div>
+        </div>
+
+        <sc-if value="{{isConflict}}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="background: #FEF1DC; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+            <div style="font-weight: 600; color: #633D03">Rates updated: <span class="mono">{{term}}</span> is now <span class="mono">{{tYield}}</span>. Confirm?</div>
+            <div style="font-size: 13px; color: #633D03">You saw <span class="mono">{{oldYield}}</span> on the <span class="mono">{{oldAsOf}}</span> curve. The <span class="mono">{{asOfLabel}}</span> close just published.</div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn" onClick="{{confirm}}">Confirm at <span class="mono">{{tYield}}</span></button>
+              <button class="btn2" onClick="{{cancelConflict}}">Cancel</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showPlace}}" hint-placeholder-val="{{ true }}">
+          <button class="btn" onClick="{{place}}" disabled="{{placeDisabled}}" style="width: 100%; height: 44px">{{placeLabel}}</button>
+        </sc-if>
+
+        <sc-if value="{{hasError}}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="display: flex; gap: 8px; align-items: flex-start; color: #77131A; font-size: 13px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+            <span>{{errorText}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{hasSuccess}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; gap: 8px; align-items: flex-start; color: #122F54; font-size: 13px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M20 6 9 17l-5-5"></path></svg>
+            <span>{{successText}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{formLocked}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 13px; color: #555D68">Order entry opens once rates load.</div>
+        </sc-if>
+      </section>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid #E5E8EB; border-radius: 8px; padding: 20px 8px 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 12px 12px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #161B22">Order history</h2>
+        <span style="font-size: 12px; color: #555D68">Recorded, not executed. Newest first.</span>
+      </div>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 12px">
+          <div class="skel" style="height: 20px"></div><div class="skel" style="height: 20px"></div><div class="skel" style="height: 20px; width: 70%"></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+        <div style="margin: 4px 12px 12px; border: 1px dashed #CFD3D8; border-radius: 8px; padding: 28px; text-align: center; color: #555D68; font-size: 13px">No orders yet. Pick a term on the curve and place your first order.</div>
+      </sc-if>
+      <sc-if value="{{hasOrders}}" hint-placeholder-val="{{ true }}">
+        <div style="overflow-x: auto">
+          <table class="t" style="min-width: 760px; font-size: 13px">
+            <thead>
+              <tr style="color: #555D68; font-size: 12px; text-align: left">
+                <th scope="col" style="width: 17%; font-weight: 500">Submitted</th>
+                <th scope="col" style="width: 8%; font-weight: 500">Term</th>
+                <th scope="col" style="width: 17%; font-weight: 500; text-align: right">Amount</th>
+                <th scope="col" style="width: 10%; font-weight: 500; text-align: right">Yield</th>
+                <th scope="col" style="width: 15%; font-weight: 500; text-align: right">Est. interest</th>
+                <th scope="col" style="width: 12%; font-weight: 500; text-align: right">Curve date</th>
+                <th scope="col" style="width: 11%; font-weight: 500">Status</th>
+                <th scope="col" style="width: 10%; font-weight: 500"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Compare</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{orders}}" as="r" hint-placeholder-count="3">
+                <tr style="background: {{r.bg}}">
+                  <td class="mono" style="color: #555D68">{{r.submitted}}</td>
+                  <td class="mono" style="color: #161B22; font-weight: 500">{{r.term}}</td>
+                  <td class="mono" style="text-align: right; color: #161B22">{{r.amount}}</td>
+                  <td class="mono" style="text-align: right; color: #161B22">{{r.yield}}</td>
+                  <td class="mono" style="text-align: right">{{r.interest}}</td>
+                  <td class="mono" style="text-align: right">{{r.asOf}}</td>
+                  <td><span style="display: inline-block; background: #FEF1DC; color: #633D03; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 500">Submitted</span></td>
+                  <td style="text-align: right"><button class="lnk" onClick="{{r.compare}}">{{r.compareLabel}}</button></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startState":{"editor":"enum","options":["ready","loading","treasuryUnreachable","noOrders"],"default":"ready","section":"States"},"nextSubmit":{"editor":"enum","options":["success","ratesUpdated409","staleRates412"],"default":"success","section":"States"},"missing15M":{"editor":"boolean","default":false,"section":"States"},"$preview":{"width":1280,"height":1100}}'>
+const TERMS = ['1M','1.5M','2M','3M','4M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'];
+const YEARS = [1/12,1.5/12,2/12,3/12,4/12,6/12,1,2,3,5,7,10,20,30];
+const CURVES = {
+  dec12: { asOf: 'Dec 12, 2026', short: 'Dec 12', bps: [440,440,441,441,438,430,412,393,389,394,406,419,452,447] },
+  dec11: { asOf: 'Dec 11, 2026', short: 'Dec 11', bps: [431,430,428,424,420,412,398,382,379,385,398,412,446,441] },
+  dec10: { asOf: 'Dec 10, 2026', short: 'Dec 10', bps: [429,428,426,422,418,410,396,380,377,383,396,410,444,439] },
+  dec9:  { asOf: 'Dec 9, 2026',  short: 'Dec 9',  bps: [435,434,432,428,424,416,402,386,383,389,402,416,450,445] },
+  nov11: { asOf: 'Nov 11, 2026', short: 'Nov 11', bps: [438,437,436,433,430,423,410,392,387,391,402,414,447,443] },
+  dec25: { asOf: 'Dec 11, 2025', short: 'Dec 11, 2025', bps: [433,432,432,431,428,421,404,391,393,404,420,439,472,465] },
+};
+const SEED = [
+  { id: 's1', term: '6M', amountCents: 1000000000, curve: 'dec11', submitted: 'Dec 12, 9:14 AM' },
+  { id: 's2', term: '2Y', amountCents: 2500000000, curve: 'dec10', submitted: 'Dec 11, 2:31 PM' },
+  { id: 's3', term: '3M', amountCents: 500000000, curve: 'dec9', submitted: 'Dec 10, 11:05 AM' },
+];
+const L = 52, R = 744, T = 16, B = 264;
+const pct = (bps) => (bps / 100).toFixed(2) + '%';
+const usd = (cents) => '$' + Math.round(cents / 100).toLocaleString('en-US');
+const interestCents = (amountCents, bps, term) => Math.round(amountCents * bps / 10000 * YEARS[TERMS.indexOf(term)]);
+const xAt = (i) => L + (i + 0.5) * (R - L) / 14;
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { override: null, retrying: false, curveKey: 'dec11', term: '3M', amountText: '5,000,000',
+      showMonth: false, showYear: false, status: 'idle', placed: [], flashId: null, compareId: null,
+      conflictSeen: false, oldYield: null, oldAsOf: null, message: '' };
+  }
+  componentDidUpdate(prev) {
+    if (prev.startState !== this.props.startState || prev.nextSubmit !== this.props.nextSubmit) {
+      this.setState({ override: null, retrying: false, conflictSeen: false, status: 'idle', curveKey: 'dec11', placed: [], compareId: null });
+    }
+  }
+  curve() {
+    const bps = CURVES[this.state.curveKey].bps.slice();
+    if (this.props.missing15M) { bps[1] = null; }
+    return bps;
+  }
+  amountCents() {
+    const digits = this.state.amountText.replace(/[^0-9]/g, '');
+    return digits ? Number(digits) * 100 : 0;
+  }
+  setTerm(term) {
+    this.setState({ term, status: this.state.status === 'pending' ? 'pending' : 'idle', message: '' });
+  }
+  place(confirming) {
+    this.setState({ status: 'pending', message: '' });
+    setTimeout(() => {
+      const outcome = confirming || this.state.conflictSeen ? 'success' : (this.props.nextSubmit ?? 'success');
+      if (outcome === 'ratesUpdated409') {
+        const old = this.curve()[TERMS.indexOf(this.state.term)];
+        this.setState({ status: 'conflict', conflictSeen: true, oldYield: pct(old), oldAsOf: CURVES[this.state.curveKey].short, curveKey: 'dec12' });
+        return;
+      }
+      if (outcome === 'staleRates412') {
+        this.setState({ status: 'error', message: 'Rates are more than 3 business days old.' });
+        return;
+      }
+      const bps = this.curve()[TERMS.indexOf(this.state.term)];
+      const id = 'n' + Date.now();
+      const now = new Date();
+      const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      const order = { id, term: this.state.term, amountCents: this.amountCents(), curve: this.state.curveKey, submitted: 'Dec 12, ' + time, yieldBps: bps };
+      this.setState({ status: 'success', placed: [order, ...this.state.placed], flashId: id,
+        message: 'Order placed: ' + order.term + ' · ' + usd(order.amountCents) + ' at ' + pct(bps) + '.' });
+      setTimeout(() => this.setState({ flashId: null }), 2500);
+    }, 900);
+  }
+  renderVals() {
+    const s = this.state;
+    const start = s.override ?? this.props.startState ?? 'ready';
+    const isLoading = start === 'loading';
+    const isDown = start === 'treasuryUnreachable';
+    const hasCurve = !isLoading && !isDown;
+    const cur = this.curve();
+    const ti = TERMS.indexOf(s.term);
+    const termBps = cur[ti];
+    const amountCents = this.amountCents();
+    const tooBig = amountCents > 1000000000000;
+
+    const allOrders = [...s.placed, ...(start === 'noOrders' ? [] : SEED)];
+    const cmpOrder = allOrders.find((o) => o.id === s.compareId);
+    const compareActive = hasCurve && !!cmpOrder;
+    const showMonthPath = hasCurve && !compareActive && s.showMonth;
+    const showYearPath = hasCurve && !compareActive && s.showYear;
+
+    const series = [cur];
+    if (showMonthPath) { series.push(CURVES.nov11.bps); }
+    if (showYearPath) { series.push(CURVES.dec25.bps); }
+    if (compareActive) { series.push(CURVES[cmpOrder.curve].bps); }
+    const vals = series.flat().filter((v) => v != null);
+    const lo = Math.floor((Math.min(...vals) - 8) / 25) * 25;
+    const hi = Math.ceil((Math.max(...vals) + 8) / 25) * 25;
+    const yAt = (v) => T + (hi - v) / (hi - lo) * (B - T);
+    const pathFor = (bps) => {
+      let d = ''; let pen = false;
+      bps.forEach((v, i) => {
+        if (v == null) { pen = false; return; }
+        d += (pen ? 'L' : 'M') + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1) + ' ';
+        pen = true;
+      });
+      return d.trim();
+    };
+    const grid = [];
+    for (let v = lo; v <= hi; v += 25) { grid.push({ y: yAt(v).toFixed(1), ty: (yAt(v) + 4).toFixed(1), label: pct(v) }); }
+    const selX = xAt(ti).toFixed(1);
+    const selY = termBps == null ? 0 : yAt(termBps);
+    const labelAbove = selY - 34 > T - 14;
+
+    let cmp = {};
+    if (compareActive) {
+      const i = TERMS.indexOf(cmpOrder.term);
+      const then = CURVES[cmpOrder.curve].bps[i];
+      const now = cur[i];
+      const delta = now == null ? null : now - then;
+      cmp = { term: cmpOrder.term, asOf: CURVES[cmpOrder.curve].short, then: pct(then), now: now == null ? '—' : pct(now),
+        delta: delta == null ? 'no yield today' : (delta > 0 ? '+' : delta < 0 ? '−' : '±') + Math.abs(delta) + ' bps',
+        deltaColor: delta > 0 ? '#177348' : delta < 0 ? '#941921' : '#3F4650' };
+    }
+
+    const pending = s.status === 'pending';
+    const isConflict = s.status === 'conflict';
+    let errorText = '';
+    if (s.status === 'error') { errorText = s.message; }
+    if (hasCurve && termBps == null) { errorText = 'No published yield for ' + s.term + ' on this date.'; }
+    if (tooBig) { errorText = 'The most one order can be is $10,000,000,000.'; }
+
+    const tInterest = termBps == null || !amountCents ? '—' : usd(interestCents(amountCents, termBps, s.term));
+
+    return {
+      hasCurve, isLoading, isDown, compareActive, cmp,
+      asOfLabel: CURVES[s.curveKey].asOf,
+      showOverlayToggles: hasCurve && !compareActive,
+      showMonth: s.showMonth, showYear: s.showYear,
+      toggleMonth: () => this.setState({ showMonth: !s.showMonth }),
+      toggleYear: () => this.setState({ showYear: !s.showYear }),
+      isRetrying: s.retrying, retryLabel: s.retrying ? 'Retrying…' : 'Retry',
+      retry: () => { this.setState({ retrying: true }); setTimeout(() => this.setState({ retrying: false, override: 'ready' }), 1200); },
+      grid, selX, showMonthPath, showYearPath,
+      xTicks: TERMS.map((t, i) => ({ term: t, x: xAt(i).toFixed(1), fill: t === s.term ? '#122F54' : '#6E7781', weight: t === s.term ? '600' : '400' })),
+      curPath: pathFor(cur), monthPath: pathFor(CURVES.nov11.bps), yearPath: pathFor(CURVES.dec25.bps),
+      cmpPath: compareActive ? pathFor(CURVES[cmpOrder.curve].bps) : '',
+      dots: cur.map((v, i) => v == null ? null : ({ x: xAt(i).toFixed(1), y: yAt(v).toFixed(1), r: i === ti ? 5.5 : 3, fill: i === ti ? '#FFFFFF' : '#2B63AB' })).filter(Boolean),
+      hasSelYield: termBps != null, selYield: termBps == null ? '' : pct(termBps),
+      selLabelX: (Number(selX) - 28).toFixed(1),
+      selLabelY: (labelAbove ? selY - 34 : selY + 12).toFixed(1),
+      selTextY: (labelAbove ? selY - 19 : selY + 27).toFixed(1),
+      cols: TERMS.map((t, i) => ({ aria: t + ' ' + (cur[i] == null ? 'no yield' : pct(cur[i])), pick: () => this.setTerm(t) })),
+
+      term: s.term, formLocked: !hasCurve,
+      termOptions: TERMS.map((t, i) => ({ term: t, label: hasCurve ? t + '   ' + (cur[i] == null ? 'no yield' : pct(cur[i])) : t })),
+      changeTerm: (e) => this.setTerm(e.target.value),
+      amountText: s.amountText,
+      changeAmount: (e) => {
+        const digits = e.target.value.replace(/[^0-9]/g, '').replace(/^0+/, '').slice(0, 13);
+        this.setState({ amountText: digits ? Number(digits).toLocaleString('en-US') : '', status: pending ? 'pending' : 'idle', message: '' });
+      },
+      quick: [1, 5, 10, 25].map((m) => ({ label: '$' + m + 'M', pick: () => this.setState({ amountText: (m * 1000000).toLocaleString('en-US'), status: 'idle', message: '' }) })),
+      tYield: !hasCurve || termBps == null ? '—' : pct(termBps),
+      tInterest,
+      tNote: hasCurve ? 'Simple interest over ' + s.term + ', on the ' + CURVES[s.curveKey].short + ' close. Indicative, not a quote.' : '',
+      isConflict, oldYield: s.oldYield, oldAsOf: s.oldAsOf,
+      confirm: () => this.place(true),
+      cancelConflict: () => this.setState({ status: 'idle' }),
+      showPlace: !isConflict,
+      place: () => this.place(false),
+      placeDisabled: !hasCurve || pending || !amountCents || tooBig || termBps == null,
+      placeLabel: pending ? 'Placing order…' : 'Place order',
+      hasError: !!errorText && !isConflict, errorText,
+      hasSuccess: s.status === 'success', successText: s.message,
+
+      isEmpty: hasCurve && allOrders.length === 0,
+      hasOrders: hasCurve && allOrders.length > 0,
+      orders: allOrders.map((o) => {
+        const bps = o.yieldBps ?? CURVES[o.curve].bps[TERMS.indexOf(o.term)];
+        const on = s.compareId === o.id;
+        return { term: o.term, submitted: o.submitted, amount: usd(o.amountCents), yield: pct(bps),
+          interest: usd(interestCents(o.amountCents, bps, o.term)), asOf: CURVES[o.curve].short,
+          bg: o.id === s.flashId ? '#E1ECF9' : on ? '#F2F7FD' : '#FFFFFF',
+          compareLabel: on ? 'Hide curve' : 'View curve',
+          compare: () => this.setState({ compareId: on ? null : o.id }) };
+      }),
+      clearCompare: () => this.setState({ compareId: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>
