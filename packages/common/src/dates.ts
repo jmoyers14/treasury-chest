@@ -36,3 +36,30 @@ export const monthsBetween = (
   }
   return months;
 };
+
+const SATURDAY = 6;
+const SUNDAY = 0;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Weekdays after `from` up to and including `through` (both YYYY-MM-DD): a
+ * Friday to the next Monday is 1. There is no holiday calendar. Zero when
+ * `through` isn't after `from`.
+ */
+export const businessDaysBetween = (from: string, through: string): number => {
+  // YYYY-MM-DD parses as UTC midnight, so stepping whole UTC days never
+  // crosses a daylight-saving change.
+  const throughMs = Date.parse(through);
+  let count = 0;
+  for (
+    let dayMs = Date.parse(from) + MS_PER_DAY;
+    dayMs <= throughMs;
+    dayMs += MS_PER_DAY
+  ) {
+    const weekday = new Date(dayMs).getUTCDay();
+    if (weekday !== SATURDAY && weekday !== SUNDAY) {
+      count += 1;
+    }
+  }
+  return count;
+};

@@ -1,17 +1,32 @@
 import { useMutation } from "@tanstack/react-query";
 import type { Term } from "@treasury-chest/common";
 import { Landmark } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CurveCard } from "./curve/CurveCard.tsx";
+import { OrderHistory } from "./orders/OrderHistory.tsx";
+import { OrderTicket } from "./orders/OrderTicket.tsx";
 import { endSession, trpc } from "./trpc.ts";
 
 interface DeskProps {
   email: string;
 }
 
-/** The signed-in screen: the header with the user and Sign out, above the page body. */
+const HIGHLIGHT_MS = 2500;
+
+/** The signed-in screen: the curve and the order ticket side by side, order history below. */
 export const Desk = ({ email }: DeskProps) => {
+  // Shared so a click on the chart sets the ticket's term, and the ticket's
+  // select moves the chart's marker.
   const [selectedTerm, setSelectedTerm] = useState<Term>("3M");
+  const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!placedOrderId) {
+      return;
+    }
+    const timeout = setTimeout(() => setPlacedOrderId(null), HIGHLIGHT_MS);
+    return () => clearTimeout(timeout);
+  }, [placedOrderId]);
 
   return (
     <div className="min-h-screen bg-app text-sm">
@@ -24,7 +39,15 @@ export const Desk = ({ email }: DeskProps) => {
               onSelectTerm={setSelectedTerm}
             />
           </div>
+          <div className="min-w-0 flex-[1_1_300px]">
+            <OrderTicket
+              term={selectedTerm}
+              onSelectTerm={setSelectedTerm}
+              onPlaced={(order) => setPlacedOrderId(order.id)}
+            />
+          </div>
         </div>
+        <OrderHistory highlightedOrderId={placedOrderId} />
       </main>
     </div>
   );
