@@ -234,7 +234,7 @@ this.transaction.run(() => {
 - With a connection pool (Postgres), the callback would have to receive
   repositories bound to the transaction's connection: `run((repos) => …)`. One
   SQLite connection makes that unnecessary. Moving to Postgres would bring that
-  shape back; that's noted in the README's "What I'd do next".
+  shape back.
 
 ## Services
 

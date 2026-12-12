@@ -55,30 +55,22 @@ history**.
    yield and the curve date that priced it, marked **Submitted**.
 
 If the curve changed after your page loaded (Treasury published a new close or
-revised the one you saw), the order isn't placed. The ticket shows "Rates
-updated: 3M is now 4.41%. Confirm?" with the new curve already on screen. **Confirm** places it at the new yield; **Cancel**
-keeps the form on the new curve without placing anything.
+revised the one you saw), the order isn't placed. 
 
 ## Assumptions
 
 - **An order is the bank buying Treasuries** of one term and amount at the
   displayed yield.
-- **Orders are recorded, not executed.** No broker, no settlement. In
-  production an order would route to a broker and settle T+1.
+- **Orders are recorded, not executed.** No broker, no settlement.
 - **Yields are the Treasury's end-of-day par curve, treated as indicative,** like
-  a bank's daily rate sheet, not a live quote. There's no free official
-  real-time source. Production would use a market-data vendor and take a live
-  quote at execution.
+  a bank's daily rate sheet, not a live quote. 
 - **Each order stores the curve and the yield that priced it,** so history
   shows what the user agreed to even after Treasury revises a day.
 - **Estimated interest is simple interest**:
-  `amount × yield × years(term)`. Bills are really sold at a discount and
-  notes and bonds pay coupons; the label says "estimated".
+  `amount × yield × years(term)` the label says "estimated".
 - **Rates are stale after 3 New York business days.** A business day is a
   weekday; there's no holiday calendar, and 3 days absorbs a holiday next to a
   weekend. Orders against stale rates are refused.
-- In a deposit-network setting, the same curve would serve as the benchmark for
-  term placements between banks. That's not built.
 
 ## Design notes
 
@@ -99,20 +91,3 @@ prototype](https://claude.ai/artifact/VLYYd7CBBEi1JmGw1sQSCR).
   would change that.
 - **Ingestion is a plain job** run on startup, by `npm run ingest`, or from the
   UI's Retry. There's no scheduler.
-
-`npm test` runs against a real in-memory SQLite database and saved Treasury XML,
-with no network.
-
-## What I'd do next
-
-- Postgres
-- A daily ingestion scheduler with alerting
-- A live quote at execution, and real fills
-- Async scrypt or Argon2
-- CSRF and refresh tokens
-- A holiday calendar for the staleness rule
-- Deployment
-
-## How it was built
-
-TODO: in your own words.
