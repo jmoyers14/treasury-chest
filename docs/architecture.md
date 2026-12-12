@@ -531,6 +531,7 @@ Inside one `transaction.run`, in this order:
 | `StaleRatesError` | `PRECONDITION_FAILED` (412) | "Rates are more than 3 business days old." |
 | `TermUnavailableError` | `UNPROCESSABLE_CONTENT` (422) | "No published yield for 1.5M on this date." |
 | `IdempotencyMismatchError` | `BAD_REQUEST` (400) | Shouldn't happen from our client; it indicates a bug. |
+| `TreasuryUnavailableError` (`curves.refresh`) | `BAD_GATEWAY` (502) | Curve card's "Couldn't reach the US Treasury feed" box with Retry. Any other refresh failure shows "Couldn't load the latest curve" (`docs/ux.md` § States). |
 
 An error formatter puts the domain error's name in `data.reason`, so the client
 switches on a name, not a status code.
@@ -612,7 +613,7 @@ of `AuthServiceImpl`.
 | `curves.latest` | query | `Curve \| null` |
 | `curves.onOrBefore({ date })` | query | for overlays (1 month ago, 1 year ago) |
 | `curves.bySnapshotId({ snapshotId })` | query | `Curve`, or `NOT_FOUND` for an unknown id; stretch (step 7): the curve that priced an order |
-| `curves.refresh` | mutation | runs ingestion, returns its summary |
+| `curves.refresh` | mutation | runs ingestion, returns its summary; `TreasuryUnavailableError` (502) when the feed can't be fetched |
 | `orders.place` | mutation | protected |
 | `orders.list` | query | protected |
 | `auth.register({ email, password })` | mutation | public; creates the user and sets the session cookie; `BAD_REQUEST` for a malformed email or a password under 8 characters; `CONFLICT` "An account with that email already exists." (`EmailTakenError`) |

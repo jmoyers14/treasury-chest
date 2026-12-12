@@ -27,6 +27,7 @@ import {
   CURVE_SOURCE_TOKEN,
   LOGGER_TOKEN,
 } from "../../integrations/tokens.ts";
+import { TreasuryUnavailableError } from "../errors.ts";
 import type { IngestionService, IngestionSummary } from "./IngestionService.ts";
 
 // Treasury floors its par curve at zero; 25% is far above anything it has
@@ -108,8 +109,17 @@ export class IngestionServiceImpl implements IngestionService {
           this.curveSource.fetchYear(yearMonthOf(today).year - 1),
           this.curveSource.fetchYear(yearMonthOf(today).year),
         ];
-    const responses = await Promise.all(requests);
-    return responses.flat();
+    try {
+      const responses = await Promise.all(requests);
+      return responses.flat();
+    } catch (error) {
+      // Not logged here: every caller logs or returns the error, so logging
+      // it too would report one outage twice.
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new TreasuryUnavailableError(
+        `Couldn't fetch Treasury's feed: ${detail}`,
+      );
+    }
   }
 
   private validDaysIn(days: CurveDay[]): CurveDay[] {

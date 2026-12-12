@@ -1,6 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
-import { TERMS } from "@treasury-chest/common";
+import type { Term } from "@treasury-chest/common";
 import { Landmark } from "lucide-react";
+import { useState } from "react";
+import { CurveCard } from "./curve/CurveCard.tsx";
 import { endSession, trpc } from "./trpc.ts";
 
 interface DeskProps {
@@ -8,28 +10,25 @@ interface DeskProps {
 }
 
 /** The signed-in screen: the header with the user and Sign out, above the page body. */
-export const Desk = ({ email }: DeskProps) => (
-  <div className="min-h-screen bg-app text-sm">
-    <DeskHeader email={email} />
-    <main className="mx-auto flex max-w-[1200px] flex-col gap-6 p-6">
-      <section className="space-y-2">
-        <h2 className="text-sm font-medium uppercase tracking-wide text-muted">
-          Terms
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {TERMS.map((term) => (
-            <li
-              key={term}
-              className="rounded-control border border-line bg-card px-2 py-1 font-mono text-sm tabular-nums text-heading"
-            >
-              {term}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
-  </div>
-);
+export const Desk = ({ email }: DeskProps) => {
+  const [selectedTerm, setSelectedTerm] = useState<Term>("3M");
+
+  return (
+    <div className="min-h-screen bg-app text-sm">
+      <DeskHeader email={email} />
+      <main className="mx-auto flex max-w-[1200px] flex-col gap-6 p-6">
+        <div className="flex flex-wrap items-stretch gap-6">
+          <div className="min-w-0 flex-[999_1_560px]">
+            <CurveCard
+              selectedTerm={selectedTerm}
+              onSelectTerm={setSelectedTerm}
+            />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
 
 const DeskHeader = ({ email }: DeskProps) => {
   // Sign in either way: if logout couldn't reach the server, the refetch of

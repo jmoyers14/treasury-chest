@@ -5,4 +5,5 @@ export {
   type YearMonth,
   yearMonthOf,
 } from "./dates.ts";
+export { formatBps, formatMarketDate } from "./format.ts";
 export { TERMS, type Term } from "./terms.ts";

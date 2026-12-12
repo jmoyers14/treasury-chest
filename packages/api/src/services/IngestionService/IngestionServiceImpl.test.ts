@@ -9,9 +9,12 @@ import {
 } from "../../integrations/tokens.ts";
 import { FixedClock } from "../../testing/FixedClock.ts";
 import { FixtureCurveSource } from "../../testing/FixtureCurveSource.ts";
+import { UnreachableCurveSource } from "../../testing/UnreachableCurveSource.ts";
+import type { CurveSource } from "../../integrations/CurveSource/CurveSource.ts";
 import type { RecordingLogger } from "../../testing/RecordingLogger.ts";
 import { buildTestContainer, TEST_NOW } from "../../testing/testContainer.ts";
 import type { CurveService } from "../CurveService/CurveService.ts";
+import { TreasuryUnavailableError } from "../errors.ts";
 import { CURVE_SERVICE_TOKEN, INGESTION_SERVICE_TOKEN } from "../tokens.ts";
 import type { IngestionService } from "./IngestionService.ts";
 
@@ -31,7 +34,7 @@ interface Count {
  */
 const runIngestion = (
   container: DependencyContainer,
-  source: FixtureCurveSource,
+  source: CurveSource,
   now: Date = TEST_NOW,
 ) => {
   const scope = container.createChildContainer();
@@ -217,5 +220,15 @@ describe("IngestionService.run", () => {
       { year: 2026 },
       { year: 2026, month: 12 },
     ]);
+  });
+
+  it("reports an unreachable Treasury as TreasuryUnavailableError, stores nothing and leaves logging to the caller", async () => {
+    const container = buildTestContainer();
+
+    const result = runIngestion(container, new UnreachableCurveSource());
+
+    await expect(result).rejects.toBeInstanceOf(TreasuryUnavailableError);
+    expect(curveServiceIn(container).latest()).toBeNull();
+    expect(loggerIn(container).messages).toEqual([]);
   });
 });

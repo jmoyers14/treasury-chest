@@ -249,7 +249,8 @@ than one snapshot with the same `asOf`). `orders.list` rows therefore carry
 | Ticket | loading or no curve | Fields and shortcut buttons disabled, yield and interest "—", Place order disabled, muted line "Order entry opens once rates load." |
 | History | loading | Three skeleton bars. |
 | Curve | first run (`curves.latest` returns `null`) | Not an error yet: on a fresh clone the startup ingestion is probably still fetching. The client calls `curves.refresh` once on its own (overlapping runs share one in-flight promise, so this just waits for the startup run), keeps the loading state until it settles, then refetches `curves.latest`. |
-| Curve | Treasury unreachable (`curves.latest` still `null` after that refresh, or the refresh fails) | Dashed box at the chart's size: red alert icon, **"Couldn't reach the US Treasury feed"**, "There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again." and a **Retry** button (`curves.refresh`, then refetch `curves.latest`). While running it reads "Retrying…" and is disabled. If it fails again, the box stays. |
+| Curve | Treasury unreachable (`curves.latest` still `null` after that refresh, or the refresh fails with `data.reason` `TreasuryUnavailableError`) | Dashed box at the chart's size: red alert icon, **"Couldn't reach the US Treasury feed"**, "There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again." and a **Retry** button (`curves.refresh`, then refetch `curves.latest`). While running it reads "Retrying…" and is disabled. If it fails again, the box stays. |
+| Curve | API down (`curves.latest` errors, or the refresh fails for any other reason, such as the API not running) | The same dashed box, icon and **Retry**, reading **"Couldn't load the latest curve"** and "The server didn't answer. Check that it's running and try again." Without it, an API that isn't running would read as a Treasury outage. |
 | History | `orders.list` fails | Red line in the card: "Couldn't load your orders." with a **Retry** link button that refetches. |
 | History | no orders | Dashed box: "No orders yet. Pick a term on the curve and place your first order." |
 | Chart + ticket | term missing on this day | Gap in the line. Option reads "1.5M   no yield". Selecting it: yield "—", red line "No published yield for 1.5M on this date.", Place order disabled. |
@@ -315,6 +316,7 @@ Exact strings, matching `architecture.md`:
 | Other failure | Couldn't place the order. Try again. |
 | No curve, ticket | Order entry opens once rates load. |
 | Treasury down | Couldn't reach the US Treasury feed / There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again. / Retry / Retrying… |
+| Curve API down | Couldn't load the latest curve / The server didn't answer. Check that it's running and try again. / Retry / Retrying… |
 | History subtitle | Recorded, not executed. Newest first. |
 | History empty | No orders yet. Pick a term on the curve and place your first order. |
 | History failed | Couldn't load your orders. / Retry |
