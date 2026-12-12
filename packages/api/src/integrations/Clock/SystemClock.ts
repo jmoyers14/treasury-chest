@@ -1,9 +1,5 @@
 import { injectable } from "tsyringe";
-
-/** "Now" comes from here, never from `new Date()` in a service, so tests can fix it. */
-export interface Clock {
-  now(): Date;
-}
+import type { Clock } from "./Clock.ts";
 
 @injectable()
 export class SystemClock implements Clock {

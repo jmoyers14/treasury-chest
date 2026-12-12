@@ -4,12 +4,12 @@ import {
   TRANSACTION_TOKEN,
   USER_REPOSITORY_TOKEN,
 } from "../../data-access/tokens.ts";
-import type { Transaction } from "../../data-access/Transaction.ts";
+import type { Transaction } from "../../data-access/Transaction/Transaction.ts";
 import type {
   User,
   UserRepository,
 } from "../../data-access/repositories/UserRepository/UserRepository.ts";
-import type { Clock } from "../../integrations/Clock.ts";
+import type { Clock } from "../../integrations/Clock/Clock.ts";
 import { CLOCK_TOKEN } from "../../integrations/tokens.ts";
 import type { UserService } from "./UserService.ts";
 

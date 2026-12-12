@@ -1,4 +1,4 @@
-import type { Clock } from "../integrations/Clock.ts";
+import type { Clock } from "../integrations/Clock/Clock.ts";
 
 export class FixedClock implements Clock {
   constructor(private readonly fixedNow: Date) {}
