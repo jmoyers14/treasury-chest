@@ -93,6 +93,9 @@ sentence, fix the design before naming it.
 
 - Each injectable is an interface plus an `Impl` (`OrderService` /
   `OrderServiceImpl`), marked `@injectable()`.
+- A service or repository lives in its own folder, one file for the interface
+  and one for the `Impl`: `services/OrderService/{OrderService,OrderServiceImpl}.ts`,
+  `data-access/repositories/OrderRepository/{OrderRepository,OrderRepositoryImpl}.ts`.
 - Tokens are UPPER_SNAKE string constants in the layer's `tokens.ts`.
 - **Every constructor parameter takes `@inject(TOKEN)`.** esbuild (tsx, Vitest)
   doesn't emit the metadata that type-based injection needs.
