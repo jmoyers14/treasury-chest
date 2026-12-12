@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { DependencyContainer } from "tsyringe";
 import { describe, expect, it } from "vitest";
-import { SESSION_COOKIE } from "../createContext.ts";
+import { SESSION_COOKIE_NAME } from "../config.ts";
 import type {
   Curve,
   CurveRepository,
@@ -68,7 +68,9 @@ const sessionFrom = async (
     url: `/trpc/${procedure}`,
     payload: credentials,
   });
-  const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
+  const cookie = response.cookies.find(
+    ({ name }) => name === SESSION_COOKIE_NAME,
+  );
   if (!cookie) {
     throw new Error(`${procedure} set no session cookie`);
   }
@@ -92,14 +94,14 @@ const place = (
     method: "POST",
     url: "/trpc/orders.place",
     payload: input,
-    cookies: session ? { [SESSION_COOKIE]: session } : {},
+    cookies: session ? { [SESSION_COOKIE_NAME]: session } : {},
   });
 
 const list = async (server: FastifyInstance, session: string) => {
   const response = await server.inject({
     method: "GET",
     url: "/trpc/orders.list",
-    cookies: { [SESSION_COOKIE]: session },
+    cookies: { [SESSION_COOKIE_NAME]: session },
   });
   return JSON.parse(response.body).result.data as { id: string }[];
 };

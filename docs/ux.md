@@ -124,7 +124,7 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
 │ │ Click a term on the curve to use it in your order. │ not a quote.          │ │
 │ └────────────────────────────────────────────────────┘ │ [    Place order    ] │ │
 │                                                        └───────────────────────┘ │
-│ ┌ Order history ─────────────────────────── Recorded, not executed. Newest first. ┐│
+│ ┌ Order history ──────────────────────────────────────────────────────────────── ┐│
 │ │ Submitted        Term       Amount   Yield  Est. interest  Curve date  Status     ││
 │ │ Dec 12, 9:14 AM  6M    $10,000,000   4.12%     $206,000      Dec 11  [Submitted] View curve ││
 │ │ Dec 11, 2:31 PM  2Y    $25,000,000   3.80%   $1,900,000      Dec 10  [Submitted] View curve ││
@@ -139,11 +139,18 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
   row: the curve card (`flex: 999 1 560px`) and the order ticket
   (`flex: 1 1 300px`). Below ~900px the ticket wraps under the chart. Order
   history is full width underneath.
+- **Equal heights:** side by side, the curve card and the ticket stretch to
+  the row's height (`items-stretch`, both cards `h-full`), so their bottom
+  edges always match, whatever the ticket holds (a message line, the 409
+  panel) and whichever overlays are on. The chart's 760:300 box is its natural
+  height (and its minimum, 200px at the least); in a taller row it grows into
+  the curve card's spare height. Stacked, each card keeps its own height.
 
 ### Curve card
 
 - **Title** (h1, 18px/600): "Indicative yields: as of Dec 11, 2026 close". The
-  date is `asOf` of `curves.latest`, in mono, formatted `MMM D, YYYY`. Under it,
+  date is `asOf` of `curves.latest`, formatted `MMM D, YYYY`, in the title's
+  own font (a date inside a sentence isn't mono). Under it,
   muted 13px: "US Treasury par yield curve, published once per business day
   after the close."
 - **Overlay checkboxes**, top right, both off by default: **1 month ago** and
@@ -152,7 +159,10 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
   While it loads, the box stays checked and the line appears when it arrives.
   If it returns `null` (nothing stored that far back), no line is drawn and a
   muted 12px note under the checkboxes reads "No stored curve for 1 year ago."
-  (or 1 month ago).
+  (or 1 month ago). If the request fails, no line is drawn and the note reads
+  "Couldn't load the curve for 1 year ago." Unchecking the box clears either
+  note. The dates come from `dateMonthsBefore` in `common`: one month before
+  Mar 31 is Feb 28.
 - **Chart** (Recharts), aspect 760:300, full card width:
   - Categorical x-axis of the 14 `TERMS`, in order, evenly spaced, mono 11px
     `series-axis`. The selected term's label is `selected-ink`, 600.
@@ -204,21 +214,23 @@ per `architecture.md` § Order flow.
 
 ### Order history
 
-Card titled "Order history" (h2) with muted "Recorded, not executed. Newest
-first." on the right. A plain `<table>`, scrolling sideways inside the card on
+Card titled "Order history" (h2), with no subtitle; orders are listed newest
+first. A plain `<table>`, scrolling sideways inside the card on
 narrow screens (min width 760px).
 
 | Column | Content | Align |
 |---|---|---|
-| Submitted | `createdAt` in the user's local time, `MMM D, h:mm A` | right, mono, muted |
-| Term | `3M` | right, mono, 500 |
+| Submitted | `createdAt` in the user's local time, `MMM D, h:mm A` | left, mono, muted |
+| Term | `3M` | left, mono, 500 |
 | Amount | `$5,000,000` | right, mono |
 | Yield | `4.24%` | right, mono |
 | Est. interest | `$53,000` (from `orders.list`) | right, mono |
-| Curve date | `asOf` of the snapshot that priced it, `MMM D` | right, mono |
+| Curve date | `asOf` of the snapshot that priced it, `MMM D` | left, mono |
 | Status | chip (below) | left |
 | (no header text; screen-reader label "Compare") | **View curve** / **Hide curve** link button | right |
 
+- Headers align with their cells: amounts and yields right-align so their
+  digits line up; dates, times, terms and the status left-align.
 - Rows are keyed by the order's `id`. A newly placed order appears at the top
   when `orders.list` refetches; the row whose `id` matches the order
   `orders.place` returned is tinted `selected` for ~2.5 s.
@@ -273,8 +285,13 @@ When `orders.place` returns `CONFLICT`, the latest curve comes back in `data.cur
    it), there is no panel: the ticket shows the 422 line, "No published yield
    for 1.5M on this date.", and Place order is disabled, as for any missing
    term.
-3. Otherwise, in place of **Place order**, the ticket shows a panel (`pending-soft`
-   background, `pending-ink` text, 6px radius):
+3. Otherwise, the ticket shows a panel (`pending-soft` background,
+   `pending-ink` text, 6px radius) in place of the **Indicative yield**,
+   **Estimated interest** and note block and the **Place order** button. The
+   panel already states the new yield. It sits in the same space: the block
+   it covers stays laid out underneath, invisible and inert, so the ticket
+   never gets shorter (it grows only if the panel is the taller of the two)
+   and order history doesn't move:
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -287,9 +304,9 @@ When `orders.place` returns `CONFLICT`, the latest curve comes back in `data.cur
 
 4. **Confirm at 4.41%** resubmits against the new `snapshotId` with a new
    idempotency key, through the normal pending and success states.
-   **Cancel** closes the panel and leaves the form on the new curve.
+   **Cancel** closes the panel and brings the quote back, on the new curve.
 5. Editing the term or amount while the panel is open closes it and brings
-   **Place order** back, priced on the new curve. The next submit gets a new
+   the quote and **Place order** back, priced on the new curve. The next submit gets a new
    key.
 
 Inline, not a modal: the user keeps the order's term and amount in view while
@@ -319,10 +336,10 @@ Exact strings, matching `architecture.md`:
 | No curve, ticket | Order entry opens once rates load. |
 | Treasury down | Couldn't reach the US Treasury feed / There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again. / Retry / Retrying… |
 | Curve API down | Couldn't load the latest curve / The server didn't answer. Check that it's running and try again. / Retry / Retrying… |
-| History subtitle | Recorded, not executed. Newest first. |
 | History empty | No orders yet. Pick a term on the curve and place your first order. |
 | History failed | Couldn't load your orders. / Retry |
 | Overlay missing | No stored curve for {1 year ago}. |
+| Overlay failed | Couldn't load the curve for {1 year ago}. |
 | Login error | Invalid email or password |
 | Login other failure | Couldn't sign in. Try again. |
 
@@ -354,7 +371,9 @@ The theme is decided and lives in the theme chunk's `theme.css` (Tailwind v4
   or down.
 - **Type:** IBM Plex Sans (headings 600, UI 400/500). **Every financial
   number** (yields, amounts, bps, dates, times, terms) is IBM Plex Mono with
-  `tabular-nums`, right-aligned in tables.
+  `tabular-nums` where it stands alone: table cells, figures and form values.
+  Inside a sentence it stays in IBM Plex Sans. In tables, amounts, yields and
+  bps right-align; dates, times, terms and statuses left-align.
 - **Format:** yields to 2 decimals with `%` (`4.24%`), changes signed in bps
   (`+3 bps`), amounts USD with separators (`$5,000,000`).
 - **Shape:** `radius-control` 6px on buttons and inputs, `radius-card` 8px on

@@ -10,9 +10,8 @@ import {
 import type { AuthService } from "./services/AuthService/AuthService.ts";
 
 const main = async (): Promise<void> => {
-  const { databasePath, port, jwtSecret, isProduction } = serverConfigFor(
-    process.env,
-  );
+  const { databasePath, port, jwtSecret, isProduction, sessionCookieName } =
+    serverConfigFor(process.env);
   const sessionSecret = jwtSecret ?? randomBytes(32).toString("base64");
   const container = buildContainer({ databasePath, sessionSecret });
   // So demo@modernfi.test / demo1234 can always sign in.
@@ -22,6 +21,7 @@ const main = async (): Promise<void> => {
     container,
     isSecureCookie: isProduction,
     logger: true,
+    sessionCookieName,
   });
   server.log.info({ databasePath }, "database opened");
   if (!jwtSecret) {

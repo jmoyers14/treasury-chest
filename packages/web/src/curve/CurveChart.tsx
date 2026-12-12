@@ -10,7 +10,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { type SVGProps, useState } from "react";
 import type { Curve } from "./useLatestCurve.ts";
+import type { OverlayDefinition, OverlayId } from "./useOverlays.ts";
 import { yieldAxisFor } from "./yieldAxis.ts";
 
 // Fixed pixel margins let the term buttons sit exactly over the plot area at
@@ -18,7 +20,12 @@ import { yieldAxisFor } from "./yieldAxis.ts";
 const MARGIN = { top: 16, right: 16, bottom: 0, left: 0 };
 const Y_AXIS_WIDTH = 52;
 const X_AXIS_HEIGHT = 32;
-const ASPECT_RATIO = 760 / 300;
+
+// Below this width the 14 term labels would touch, so they're angled. Each
+// stays centered on its term's band, so the click columns still line up.
+const NARROW_CHART_PX = 450;
+const ANGLED_X_AXIS_HEIGHT = 40;
+const ANGLED_LABEL_DEGREES = -40;
 
 // The selected yield's label sits this far above its dot, and may reach this
 // far into the top margin before it flips below the dot instead.
@@ -29,98 +36,138 @@ const LABEL_OVERHANG = 14;
 
 const AXIS_FONT = { fontSize: 11, fontFamily: "var(--font-mono)" };
 
+/** A comparison curve drawn under today's. */
+export interface OverlayLine extends OverlayDefinition {
+  curve: Curve;
+}
+
 interface CurveChartProps {
   curve: Curve;
+  overlays: OverlayLine[];
   selectedTerm: Term;
   onSelectTerm: (term: Term) => void;
 }
 
-interface ChartRow {
-  term: Term;
-  /** Null for a term the day didn't publish, so the line breaks there. */
-  yieldBps: number | null;
-}
+/**
+ * One term's yields: today's under `yieldBps`, each overlay's under its id.
+ * Null for a term a day didn't publish, so that line breaks there.
+ */
+type ChartRow = { term: Term; yieldBps: number | null } & Partial<
+  Record<OverlayId, number | null>
+>;
 
 export const CurveChart = ({
   curve,
+  overlays,
   selectedTerm,
   onSelectTerm,
 }: CurveChartProps) => {
-  const rows = rowsFor(curve);
+  const rows = rowsFor(curve, overlays);
   const { domainBps, ticksBps } = yieldAxisFor(
-    curve.points.map((point) => point.yieldBps),
+    [curve, ...overlays.map((overlay) => overlay.curve)].flatMap((shown) =>
+      shown.points.map((point) => point.yieldBps),
+    ),
   );
   const selectedYieldBps =
     rows.find((row) => row.term === selectedTerm)?.yieldBps ?? null;
+  const [chartWidthPx, setChartWidthPx] = useState<number | null>(null);
+  const isAngled = chartWidthPx !== null && chartWidthPx < NARROW_CHART_PX;
+  const xAxisHeight = isAngled ? ANGLED_X_AXIS_HEIGHT : X_AXIS_HEIGHT;
 
   return (
-    <div className="relative">
-      <ResponsiveContainer width="100%" aspect={ASPECT_RATIO}>
-        <LineChart data={rows} margin={MARGIN} accessibilityLayer={false}>
-          <CartesianGrid
-            vertical={false}
-            stroke="var(--color-series-grid)"
-            horizontalValues={ticksBps}
-          />
-          <XAxis
-            dataKey="term"
-            scale="band"
-            interval={0}
-            height={X_AXIS_HEIGHT}
-            axisLine={false}
-            tickLine={false}
-            tick={(props: TermTickProps) => (
-              <TermTick {...props} selectedTerm={selectedTerm} />
-            )}
-          />
-          <YAxis
-            type="number"
-            domain={domainBps}
-            ticks={ticksBps}
-            interval={0}
-            tickFormatter={formatBps}
-            width={Y_AXIS_WIDTH}
-            axisLine={false}
-            tickLine={false}
-            tick={{ ...AXIS_FONT, fill: "var(--color-series-axis)" }}
-          />
-          <ReferenceLine
-            x={selectedTerm}
-            stroke="var(--color-primary-200)"
-            strokeWidth={1}
-          />
-          <Line
-            dataKey="yieldBps"
-            connectNulls={false}
-            stroke="var(--color-series-current)"
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-            dot={{
-              r: 3,
-              fill: "var(--color-series-current)",
-              stroke: "var(--color-series-current)",
-              strokeWidth: 2,
-            }}
-            activeDot={false}
-            isAnimationActive={false}
-          />
-          {selectedYieldBps !== null && (
-            <ReferenceDot
-              x={selectedTerm}
-              y={selectedYieldBps}
-              zIndex={DefaultZIndexes.activeDot}
-              shape={(props: MarkerProps) => (
-                <SelectedMarker {...props} yieldBps={selectedYieldBps} />
+    // The 760:300 box is the chart's natural height; it grows past that to
+    // fill a card stretched to the order ticket's height. Recharts fills the
+    // box rather than sizing it, so the two can't fight.
+    <div className="relative aspect-[760/300] min-h-[200px] grow">
+      <div className="absolute inset-0">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          onResize={(width) => setChartWidthPx(width)}
+        >
+          <LineChart data={rows} margin={MARGIN} accessibilityLayer={false}>
+            <CartesianGrid
+              vertical={false}
+              stroke="var(--color-series-grid)"
+              horizontalValues={ticksBps}
+            />
+            <XAxis
+              dataKey="term"
+              scale="band"
+              interval={0}
+              height={xAxisHeight}
+              axisLine={false}
+              tickLine={false}
+              tick={(props: TermTickProps) => (
+                <TermTick
+                  {...props}
+                  selectedTerm={selectedTerm}
+                  isAngled={isAngled}
+                />
               )}
             />
-          )}
-        </LineChart>
-      </ResponsiveContainer>
+            <YAxis
+              type="number"
+              domain={domainBps}
+              ticks={ticksBps}
+              interval={0}
+              tickFormatter={formatBps}
+              width={Y_AXIS_WIDTH}
+              axisLine={false}
+              tickLine={false}
+              tick={{ ...AXIS_FONT, fill: "var(--color-series-axis)" }}
+            />
+            <ReferenceLine
+              x={selectedTerm}
+              stroke="var(--color-primary-200)"
+              strokeWidth={1}
+            />
+            {overlays.map((overlay) => (
+              <Line
+                key={overlay.id}
+                dataKey={overlay.id}
+                connectNulls={false}
+                stroke="var(--color-series-compare)"
+                strokeWidth={1.5}
+                strokeDasharray={overlay.strokeDasharray}
+                dot={false}
+                activeDot={false}
+                isAnimationActive={false}
+              />
+            ))}
+            <Line
+              dataKey="yieldBps"
+              connectNulls={false}
+              stroke="var(--color-series-current)"
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              dot={{
+                r: 3,
+                fill: "var(--color-series-current)",
+                stroke: "var(--color-series-current)",
+                strokeWidth: 2,
+              }}
+              activeDot={false}
+              isAnimationActive={false}
+            />
+            {selectedYieldBps !== null && (
+              <ReferenceDot
+                x={selectedTerm}
+                y={selectedYieldBps}
+                zIndex={DefaultZIndexes.activeDot}
+                shape={(props: MarkerProps) => (
+                  <SelectedMarker {...props} yieldBps={selectedYieldBps} />
+                )}
+              />
+            )}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
       <div
         className="absolute grid grid-cols-14"
         style={{
           top: 0,
-          bottom: X_AXIS_HEIGHT + MARGIN.bottom,
+          bottom: xAxisHeight + MARGIN.bottom,
           left: MARGIN.left + Y_AXIS_WIDTH,
           right: MARGIN.right,
         }}
@@ -140,12 +187,17 @@ export const CurveChart = ({
   );
 };
 
-const rowsFor = (curve: Curve): ChartRow[] =>
-  TERMS.map((term) => ({
-    term,
-    yieldBps:
-      curve.points.find((point) => point.term === term)?.yieldBps ?? null,
-  }));
+const rowsFor = (curve: Curve, overlays: OverlayLine[]): ChartRow[] =>
+  TERMS.map((term) => {
+    const row: ChartRow = { term, yieldBps: yieldOn(curve, term) };
+    for (const overlay of overlays) {
+      row[overlay.id] = yieldOn(overlay.curve, term);
+    }
+    return row;
+  });
+
+const yieldOn = (curve: Curve, term: Term): number | null =>
+  curve.points.find((point) => point.term === term)?.yieldBps ?? null;
 
 interface TermTickProps {
   x?: number | string;
@@ -154,18 +206,27 @@ interface TermTickProps {
 }
 
 const TermTick = ({
-  x,
-  y,
+  x = 0,
+  y = 0,
   payload,
   selectedTerm,
-}: TermTickProps & { selectedTerm: Term }) => {
+  isAngled,
+}: TermTickProps & { selectedTerm: Term; isAngled: boolean }) => {
   const isSelected = payload?.value === selectedTerm;
+  // Angled labels end at the band's center, so each still sits under its
+  // own click column.
+  const placement: SVGProps<SVGTextElement> = isAngled
+    ? {
+        dy: 10,
+        textAnchor: "end",
+        transform: `rotate(${ANGLED_LABEL_DEGREES} ${x} ${Number(y) + 6})`,
+      }
+    : { dy: 14, textAnchor: "middle" };
   return (
     <text
       x={x}
       y={y}
-      dy={14}
-      textAnchor="middle"
+      {...placement}
       {...AXIS_FONT}
       fill={
         isSelected ? "var(--color-selected-ink)" : "var(--color-series-axis)"

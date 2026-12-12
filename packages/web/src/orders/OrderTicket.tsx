@@ -70,6 +70,7 @@ export const OrderTicket = ({
         }
       : null;
   const isLocked = !curve;
+  const isConfirming = outcome?.kind === "staleQuote" && draft !== null;
 
   const editAmount = (text: string) => {
     setAmountText(formatDollarText(text));
@@ -142,23 +143,32 @@ export const OrderTicket = ({
           </div>
         </div>
 
-        <Quote curve={curve} term={term} amountCents={amountCents} />
-
-        {outcome?.kind === "staleQuote" && draft ? (
-          <StaleQuotePanel
-            quoted={outcome.quoted}
-            current={draft}
-            onCancel={dismiss}
-          />
-        ) : (
-          <button
-            type="submit"
-            disabled={!draft || isPending}
-            className={`${primaryButtonClass} h-11 w-full`}
+        {/* The panel takes the quote's place, not a new row. The quote stays
+            laid out underneath, invisible and inert, so the ticket never
+            gets shorter and order history doesn't move. The panel states
+            the new yield itself. */}
+        <div className="grid">
+          <div
+            inert={isConfirming}
+            className={`col-start-1 row-start-1 flex flex-col gap-4 ${isConfirming ? "invisible" : ""}`}
           >
-            {isPending ? "Placing order…" : "Place order"}
-          </button>
-        )}
+            <Quote curve={curve} term={term} amountCents={amountCents} />
+            <button
+              type="submit"
+              disabled={!draft || isPending}
+              className={`${primaryButtonClass} h-11 w-full`}
+            >
+              {isPending ? "Placing order…" : "Place order"}
+            </button>
+          </div>
+          {outcome?.kind === "staleQuote" && draft && (
+            <StaleQuotePanel
+              quoted={outcome.quoted}
+              current={draft}
+              onCancel={dismiss}
+            />
+          )}
+        </div>
       </form>
 
       <TicketLine
@@ -202,16 +212,15 @@ const Quote = ({
       </div>
       {curve && (
         <p className="text-xs text-muted">
-          Simple interest over <span className="font-mono">{term}</span>, on the{" "}
-          <span className="font-mono">{formatMonthDay(curve.asOf)}</span> close.
-          Indicative, not a quote.
+          Simple interest over {term}, on the {formatMonthDay(curve.asOf)}{" "}
+          close. Indicative, not a quote.
         </p>
       )}
     </div>
   );
 };
 
-/** In place of Place order after a 409: confirm at the new yield, or cancel. */
+/** In place of the quote and Place order after a 409: confirm at the new yield, or cancel. */
 const StaleQuotePanel = ({
   quoted,
   current,
@@ -223,25 +232,22 @@ const StaleQuotePanel = ({
 }) => (
   <div
     role="alert"
-    className="flex flex-col gap-2.5 rounded-control bg-pending-soft p-3 text-pending-ink"
+    className="col-start-1 row-start-1 flex flex-col gap-2.5 rounded-control bg-pending-soft p-3 text-pending-ink"
   >
     <p className="font-semibold">
-      Rates updated: <span className="font-mono">{current.term}</span> is now{" "}
-      <span className="font-mono">{formatBps(current.yieldBps)}</span>. Confirm?
+      Rates updated: {current.term} is now {formatBps(current.yieldBps)}.
+      Confirm?
     </p>
     <p className="text-[13px]">
-      You saw <span className="font-mono">{formatBps(quoted.yieldBps)}</span> on
-      the <span className="font-mono">{formatMonthDay(quoted.asOf)}</span>{" "}
-      curve. The{" "}
-      <span className="font-mono">{formatMarketDate(current.asOf)}</span> close{" "}
+      You saw {formatBps(quoted.yieldBps)} on the {formatMonthDay(quoted.asOf)}{" "}
+      curve. The {formatMarketDate(current.asOf)} close{" "}
       {/* Same market date: Treasury revised the close the user saw. */}
       {quoted.asOf === current.asOf ? "was revised." : "just published."}
     </p>
     <div className="flex gap-2">
       {/* Submits the form, so Confirm goes through the same pending and success states. */}
       <button type="submit" className={`${primaryButtonClass} h-10`}>
-        Confirm at{" "}
-        <span className="font-mono">{formatBps(current.yieldBps)}</span>
+        Confirm at {formatBps(current.yieldBps)}
       </button>
       <button
         type="button"
@@ -295,12 +301,8 @@ const TicketLine = ({
       >
         <Check size={16} className="mt-0.5 flex-none" aria-hidden />
         <span>
-          Order placed:{" "}
-          <span className="font-mono tabular-nums">
-            {order.term} · {formatCents(order.amountCents)} at{" "}
-            {formatBps(order.yieldBps)}
-          </span>
-          .
+          Order placed: {order.term} · {formatCents(order.amountCents)} at{" "}
+          {formatBps(order.yieldBps)}.
         </span>
       </div>
     );

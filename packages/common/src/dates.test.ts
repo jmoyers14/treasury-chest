@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   businessDaysBetween,
+  dateMonthsBefore,
   marketDateOf,
   monthsBetween,
   yearMonthOf,
@@ -75,5 +76,28 @@ describe("businessDaysBetween", () => {
   it("crosses a month and a daylight-saving change", () => {
     // Friday Oct 30 to Monday Nov 2, 2026 (US clocks change on Nov 1).
     expect(businessDaysBetween("2026-10-30", "2026-11-02")).toBe(1);
+  });
+});
+
+describe("dateMonthsBefore", () => {
+  it("keeps the day of the month one month back", () => {
+    expect(dateMonthsBefore("2026-12-11", 1)).toBe("2026-11-11");
+  });
+
+  it("crosses into the previous year", () => {
+    expect(dateMonthsBefore("2026-01-15", 1)).toBe("2025-12-15");
+  });
+
+  it("is the same day a year back for 12 months", () => {
+    expect(dateMonthsBefore("2026-12-11", 12)).toBe("2025-12-11");
+  });
+
+  it("clamps to the last day of a shorter month", () => {
+    expect(dateMonthsBefore("2026-03-31", 1)).toBe("2026-02-28");
+  });
+
+  it("gives Feb 28 a year after a leap day", () => {
+    expect(dateMonthsBefore("2029-02-28", 12)).toBe("2028-02-28");
+    expect(dateMonthsBefore("2028-02-29", 12)).toBe("2027-02-28");
   });
 });

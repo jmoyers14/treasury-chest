@@ -63,3 +63,21 @@ export const businessDaysBetween = (from: string, through: string): number => {
   }
   return count;
 };
+
+const pad2 = (value: number): string => String(value).padStart(2, "0");
+
+/**
+ * The date `months` calendar months before `date` (both YYYY-MM-DD), on the
+ * same day of the month, or the month's last day when it has no such day:
+ * one month before Mar 31 is Feb 28.
+ */
+export const dateMonthsBefore = (date: string, months: number): string => {
+  const { year, month } = yearMonthOf(date);
+  const day = Number(date.slice(8, 10));
+  const monthIndex = year * 12 + (month - 1) - months;
+  const targetYear = Math.floor(monthIndex / 12);
+  const targetMonth = (monthIndex % 12) + 1;
+  // Day 0 of the following month is the last day of the target month.
+  const lastDay = new Date(Date.UTC(targetYear, targetMonth, 0)).getUTCDate();
+  return `${targetYear}-${pad2(targetMonth)}-${pad2(Math.min(day, lastDay))}`;
+};

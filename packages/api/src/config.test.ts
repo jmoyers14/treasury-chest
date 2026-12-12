@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { databasePathFor } from "./config.ts";
+import { databasePathFor, serverConfigFor } from "./config.ts";
 
 // Worked out independently of config.ts: this file sits in packages/api/src.
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -36,5 +36,19 @@ describe("databasePathFor", () => {
     const databasePath = databasePathFor({ DATABASE_PATH: "tmp/test.db" });
 
     expect(databasePath).toBe(path.join(REPO_ROOT, "tmp", "test.db"));
+  });
+});
+
+describe("serverConfigFor's session cookie name", () => {
+  it("includes the port in development, so two copies on localhost keep separate sessions", () => {
+    const config = serverConfigFor({ PORT: "3100" });
+
+    expect(config.sessionCookieName).toBe("session-3100");
+  });
+
+  it("is plain session in production", () => {
+    const config = serverConfigFor({ PORT: "3100", NODE_ENV: "production" });
+
+    expect(config.sessionCookieName).toBe("session");
   });
 });

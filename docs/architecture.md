@@ -581,6 +581,9 @@ of `AuthServiceImpl`.
   `scrypt$<saltB64>$<hashB64>`, and compared with `timingSafeEqual`.
 - A JWT (HS256, via `jose`, 8h expiry) in an **httpOnly** cookie:
   `SameSite=Lax`, and `Secure` in production.
+- The cookie is named `session` in production and `session-<port>` (the API
+  port) in development, because browsers don't scope cookies by port: two
+  copies of the app on localhost would otherwise sign each other out.
 - `JWT_SECRET` from env. If it's missing, the server generates one at startup
   and logs a warning, so sessions reset on restart.
 - A failed login always returns "Invalid email or password"

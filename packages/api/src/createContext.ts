@@ -2,6 +2,7 @@ import type { CookieSerializeOptions } from "@fastify/cookie";
 import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { DependencyContainer } from "tsyringe";
+import { SESSION_COOKIE_NAME } from "./config.ts";
 import type { Context, Services, SessionCookie } from "./context.ts";
 import {
   type AuthService,
@@ -17,12 +18,12 @@ import {
   ORDER_SERVICE_TOKEN,
 } from "./services/tokens.ts";
 
-export const SESSION_COOKIE = "session";
-
 export interface ContextOptions {
   container: DependencyContainer;
   /** `Secure` cookies only reach the server over HTTPS, so production only. */
   isSecureCookie: boolean;
+  /** Defaults to `SESSION_COOKIE_NAME`, as in tests. */
+  sessionCookieName?: string;
 }
 
 /** Everything a procedure may call, resolved once per process. */
@@ -39,6 +40,7 @@ export const servicesFrom = (container: DependencyContainer): Services => ({
 export const createContextFactory = ({
   container,
   isSecureCookie,
+  sessionCookieName = SESSION_COOKIE_NAME,
 }: ContextOptions) => {
   const services = servicesFrom(container);
   const cookieOptions: CookieSerializeOptions = {
@@ -52,7 +54,7 @@ export const createContextFactory = ({
   // tampered with or names a deleted user is no user, and protectedProcedure
   // turns that into UNAUTHORIZED.
   const resolveUserId = async (req: FastifyRequest): Promise<string | null> => {
-    const token = req.cookies[SESSION_COOKIE];
+    const token = req.cookies[sessionCookieName];
     if (!token) {
       return null;
     }
@@ -61,13 +63,13 @@ export const createContextFactory = ({
 
   const sessionCookieFor = (res: FastifyReply): SessionCookie => ({
     set: (token) => {
-      res.setCookie(SESSION_COOKIE, token, {
+      res.setCookie(sessionCookieName, token, {
         ...cookieOptions,
         maxAge: SESSION_DURATION_SECONDS,
       });
     },
     clear: () => {
-      res.clearCookie(SESSION_COOKIE, cookieOptions);
+      res.clearCookie(sessionCookieName, cookieOptions);
     },
   });
 
