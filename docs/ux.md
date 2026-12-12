@@ -29,7 +29,7 @@ Sign in ◄──► Create account
 
 The app opens on Sign in; a signed-in reload goes straight to the Desk.
 
-## Sign in (login chunk)
+## Sign in
 
 ```
                     [🏛] Treasury Chest
