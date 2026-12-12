@@ -77,6 +77,16 @@ sentence, fix the design before naming it.
   step too big to inline becomes a private method.
 - Comments say **why**, never what. A non-obvious decision (a default, an
   ordering rule, a trade-off made for the timebox) gets a one-line why.
+- **Comments describe the code as it is, not how the build is going.**
+  Don't mention chunks, build steps, PRs or future work:
+  - "arrives in the polish chunk"
+  - "nothing calls it yet"
+  - "the login chunk replaces this"
+  - "for now"
+
+  The code outlives the build plan, and such comments go stale the day the
+  next chunk merges. Work still to do belongs in the PR description or the
+  README's "What I cut and why".
 
 ## Numbers, money and time
 

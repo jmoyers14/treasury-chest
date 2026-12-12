@@ -99,6 +99,9 @@ commits, pushes, PR comments, approvals or merges.
    - braces and early returns
    - Zod at boundaries
    - tests for rules, through public methods
+   - comments describe the code as it is, never the build: no chunks, steps,
+     PRs, "not yet" or "for now". Each such comment is a Nit that doesn't
+     count toward the five-style-findings cap, so list every one.
 
 A finding needs a **concrete failure scenario**: the input or state, and what
 goes wrong. If you can't name one, it isn't a finding. Style findings are
