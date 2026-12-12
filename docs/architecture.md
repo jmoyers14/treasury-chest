@@ -243,7 +243,7 @@ place with rules of its own.
 
 | Service | Public methods | Called by |
 |---|---|---|
-| `CurveService` | `latest()`, `onOrBefore(date)` (the latest snapshot on or before a date, for overlays), `bySnapshotId(snapshotId)` (the exact curve that priced an order; stretch) | `curves` router |
+| `CurveService` | `latest()`, `onOrBefore(date)` (the latest snapshot on or before a date, for overlays) | `curves` router |
 | `IngestionService` | `run()`: fetch, validate, store new or revised snapshots; returns a summary | startup, `npm run ingest`, `curves.refresh` |
 | `OrderService` | `place(userId, input)`, `list(userId)` | `orders` router |
 | `AuthService` | `ensureDemoUser()`, `register({ email, password })` (creates the user, returns `{ user, token }`; called by the `auth` router), `login({ email, password })` (checks the password, returns `{ user, token }`), `userIdFor(token)` (the session's user id, or `null`), `byId(userId)` | startup, the `auth` router, `resolveUserId` |
@@ -618,7 +618,6 @@ of `AuthServiceImpl`.
 |---|---|---|
 | `curves.latest` | query | `Curve \| null` |
 | `curves.onOrBefore({ date })` | query | for overlays (1 month ago, 1 year ago) |
-| `curves.bySnapshotId({ snapshotId })` | query | `Curve`, or `NOT_FOUND` for an unknown id; stretch (step 7): the curve that priced an order |
 | `curves.refresh` | mutation | runs ingestion, returns its summary; `TreasuryUnavailableError` (502) when the feed can't be fetched |
 | `orders.place` | mutation | protected |
 | `orders.list` | query | protected |
@@ -629,10 +628,6 @@ of `AuthServiceImpl`.
 
 `Curve` is `{ snapshotId, asOf, fetchedAt, source, points: { term, yieldBps }[] }`,
 with points in `TERMS` order and missing terms omitted.
-
-`curves.bySnapshotId` isn't `onOrBefore(asOf)`: a revised day has several
-snapshots with the same `asOf`, so only the id returns the exact curve that
-priced the order.
 
 ## Web
 
@@ -676,8 +671,6 @@ focus is enough.
 5. Login chunk.
 6. Polish: overlays, click-to-prefill, the 409 confirm, empty and error
    states.
-7. Stretch: click an order to see its snapshot's curve overlaid on today's,
-   with the delta in bps.
 
 **Never cut:**
 
@@ -698,3 +691,7 @@ Not built, on purpose:
 - an offline fallback
 - Postgres
 - deploying
+- viewing the curve that priced an order. Each order already stores its
+  `snapshotId`, so this is a `curves.bySnapshotId` query and a chart overlay;
+  `onOrBefore(asOf)` can't stand in for it, since a revised day has several
+  snapshots with the same `asOf`

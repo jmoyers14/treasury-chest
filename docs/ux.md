@@ -126,8 +126,8 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
 │                                                        └───────────────────────┘ │
 │ ┌ Order history ──────────────────────────────────────────────────────────────── ┐│
 │ │ Submitted        Term       Amount   Yield  Est. interest  Curve date  Status     ││
-│ │ Dec 12, 9:14 AM  6M    $10,000,000   4.12%     $206,000      Dec 11  [Submitted] View curve ││
-│ │ Dec 11, 2:31 PM  2Y    $25,000,000   3.80%   $1,900,000      Dec 10  [Submitted] View curve ││
+│ │ Dec 12, 9:14 AM  6M    $10,000,000   4.12%     $206,000      Dec 11  [Submitted]            ││
+│ │ Dec 11, 2:31 PM  2Y    $25,000,000   3.80%   $1,900,000      Dec 10  [Submitted]            ││
 │ └─────────────────────────────────────────────────────────────────────────────────┘│
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -227,7 +227,6 @@ narrow screens (min width 760px).
 | Est. interest | `$53,000` (from `orders.list`) | right, mono |
 | Curve date | `asOf` of the snapshot that priced it, `MMM D` | left, mono |
 | Status | chip (below) | left |
-| (no header text; screen-reader label "Compare") | **View curve** / **Hide curve** link button | right |
 
 - Headers align with their cells: amounts and yields right-align so their
   digits line up; dates, times, terms and the status left-align.
@@ -235,23 +234,6 @@ narrow screens (min width 760px).
   when `orders.list` refetches; the row whose `id` matches the order
   `orders.place` returned is tinted `selected` for ~2.5 s.
 - 1px `divider` lines between rows, none under the last.
-
-**View curve** (stretch, build-order step 7): overlays the curve that priced
-that order on today's as a dashed `series-compare` line, hides the 1 month/1
-year overlays and their checkboxes, and shows a strip above the chart:
-
-```
-┄┄ Curve that priced your 3M order, Dec 9 close: 4.28% then, 4.24% now, −4 bps   Back to overlays
-```
-
-The delta is signed bps (`+3 bps`, `−4 bps`, `±0 bps`) in `up` or `down` color
-(it describes the curve's move, not a gain or loss); `±0 bps` is `muted`. If today has no yield for
-that term it reads "no yield today". Its row (tracked by `id`) is tinted
-`primary-50` while shown. **Hide curve** or **Back to overlays** returns to normal. The order's
-curve comes from `curves.bySnapshotId({ snapshotId })`, a query the stretch
-chunk adds (`curves.onOrBefore` can't stand in for it: a revised day has more
-than one snapshot with the same `asOf`). `orders.list` rows therefore carry
-`snapshotId`.
 
 ## States
 
@@ -384,9 +366,9 @@ The theme is decided and lives in the theme chunk's `theme.css` (Tailwind v4
   on errors, `Check` on success).
 - **Focus:** 2px `focus` outline, 2px offset, on every control.
 
-The prototype uses two scale colors the theme has no semantic name for: the
-chart's selected-term guide line (`primary-200`) and the "View curve" row tint
-(`primary-50`). Use the scale classes for these; they aren't worth a token.
+The prototype uses one scale color the theme has no semantic name for: the
+chart's selected-term guide line (`primary-200`). Use the scale class; it
+isn't worth a token.
 
 ## Builder's calls
 
@@ -405,8 +387,10 @@ Decided while prototyping; change freely if the build suggests better:
 
 ## Later
 
-- Order detail beyond "View curve" (a drawer with the snapshot's `fetchedAt`
-  and the idempotency key).
+- View the curve that priced an order, overlaid on today's, with the delta in
+  bps (`orders.list` rows already carry `snapshotId`).
+- Order detail (a drawer with the snapshot's `fetchedAt` and the idempotency
+  key).
 - Cancel an order.
 - A date picker for overlays beyond 1 month and 1 year.
 - Dark mode.
