@@ -116,7 +116,7 @@ arrive with that chunk.
   - A **missing term** is a gap in the line (no point, no dot), never a zero.
   - **Selected term:** a thin vertical line (`primary-200`), a larger dot (5.5px,
     white fill, `series-current` ring), and a dark label above it with the yield
-    (`primary-800` box, white mono text). The label flips below the dot if it
+    (`selected-ink` box, white mono text). The label flips below the dot if it
     would clip the top.
 - **Click to pre-fill:** each term owns a full-height column over the plot area.
   Clicking anywhere in it sets the ticket's term. Columns are real buttons with
@@ -161,8 +161,8 @@ narrow screens (min width 760px).
 
 | Column | Content | Align |
 |---|---|---|
-| Submitted | `createdAt` in the user's local time, `MMM D, h:mm A` | left, mono, muted |
-| Term | `3M` | left, mono, 500 |
+| Submitted | `createdAt` in the user's local time, `MMM D, h:mm A` | right, mono, muted |
+| Term | `3M` | right, mono, 500 |
 | Amount | `$5,000,000` | right, mono |
 | Yield | `4.24%` | right, mono |
 | Est. interest | `$53,000` (from `orders.list`) | right, mono |
@@ -205,7 +205,7 @@ than one snapshot with the same `asOf`). `orders.list` rows therefore carry
 | Chart + ticket | term missing on this day | Gap in the line. Option reads "1.5M   no yield". Selecting it: yield "—", red line "No published yield for 1.5M on this date.", Place order disabled. |
 | Ticket | amount over $10B | Red line "The most one order can be is $10,000,000,000.", Place order disabled. |
 | Ticket | submitting | "Placing order…", button disabled. Fields stay editable; editing makes a new idempotency key. |
-| Ticket | success | Navy line with a check: "Order placed: 3M · $5,000,000 at 4.24%." Form keeps its values for a quick repeat. The row appears at the top of history. |
+| Ticket | success | `text-selected-ink` line with a check: "Order placed: 3M · $5,000,000 at 4.24%.", filled from the order `orders.place` returns, not from the form (the fields stay editable while it's pending). Form keeps its values for a quick repeat. The row appears at the top of history. |
 | Ticket | **409** `StaleQuoteError` | See below. |
 | Ticket | **412** `StaleRatesError` | Red line "Rates are more than 3 business days old." |
 | Ticket | **422** `TermUnavailableError` | Red line "No published yield for 1.5M on this date." (same as the client-side case; normally caught before submitting). |
@@ -281,7 +281,7 @@ The theme's status tokens map like this:
 | `cancelled` | Cancelled | `divider` / `muted` (gray): cancelling isn't a failure |
 
 `rejected-*` isn't an order status. Its ink is used for error text. Chips are
-4px radius, 12px/500, `2px 8px` padding.
+`radius-control`, 12px/500, `2px 8px` padding.
 
 ## Look
 

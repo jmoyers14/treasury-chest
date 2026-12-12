@@ -198,8 +198,8 @@ a{color:#22508C}a:hover{color:#1A3F70}
           <table class="t" style="min-width: 760px; font-size: 13px">
             <thead>
               <tr style="color: #555D68; font-size: 12px; text-align: left">
-                <th scope="col" style="width: 17%; font-weight: 500">Submitted</th>
-                <th scope="col" style="width: 8%; font-weight: 500">Term</th>
+                <th scope="col" style="width: 17%; font-weight: 500; text-align: right">Submitted</th>
+                <th scope="col" style="width: 8%; font-weight: 500; text-align: right">Term</th>
                 <th scope="col" style="width: 17%; font-weight: 500; text-align: right">Amount</th>
                 <th scope="col" style="width: 10%; font-weight: 500; text-align: right">Yield</th>
                 <th scope="col" style="width: 15%; font-weight: 500; text-align: right">Est. interest</th>
@@ -211,13 +211,13 @@ a{color:#22508C}a:hover{color:#1A3F70}
             <tbody>
               <sc-for list="{{orders}}" as="r" hint-placeholder-count="3">
                 <tr style="background: {{r.bg}}">
-                  <td class="mono" style="color: #555D68">{{r.submitted}}</td>
-                  <td class="mono" style="color: #161B22; font-weight: 500">{{r.term}}</td>
+                  <td class="mono" style="text-align: right; color: #555D68">{{r.submitted}}</td>
+                  <td class="mono" style="text-align: right; color: #161B22; font-weight: 500">{{r.term}}</td>
                   <td class="mono" style="text-align: right; color: #161B22">{{r.amount}}</td>
                   <td class="mono" style="text-align: right; color: #161B22">{{r.yield}}</td>
                   <td class="mono" style="text-align: right">{{r.interest}}</td>
                   <td class="mono" style="text-align: right">{{r.asOf}}</td>
-                  <td><span style="display: inline-block; background: #FEF1DC; color: #633D03; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 500">Submitted</span></td>
+                  <td><span style="display: inline-block; background: #FEF1DC; color: #633D03; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 500">Submitted</span></td>
                   <td style="text-align: right"><button class="lnk" onClick="{{r.compare}}">{{r.compareLabel}}</button></td>
                 </tr>
               </sc-for>
