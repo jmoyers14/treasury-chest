@@ -177,9 +177,11 @@ year overlays and their checkboxes, and shows a strip above the chart:
 The delta is signed bps (`+3 bps`, `−4 bps`, `±0 bps`) in `up` or `down` color
 (it describes the curve's move, not a gain or loss). If today has no yield for
 that term it reads "no yield today". Its row is tinted `primary-50` while
-shown. **Hide curve** or **Back to overlays** returns to normal. It needs the
-order's snapshot curve: a `curves.bySnapshotId` query or the points on the
-`orders.list` row. That API addition is the stretch chunk's call.
+shown. **Hide curve** or **Back to overlays** returns to normal. The order's
+curve comes from `curves.bySnapshotId({ snapshotId })`, a query the stretch
+chunk adds (`curves.onOrBefore` can't stand in for it: a revised day has more
+than one snapshot with the same `asOf`). `orders.list` rows therefore carry
+`snapshotId`.
 
 ## States
 
