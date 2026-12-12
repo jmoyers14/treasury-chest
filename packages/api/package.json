@@ -10,7 +10,8 @@
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "start": "tsx --env-file-if-exists=../../.env src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "ingest": "tsx --env-file-if-exists=../../.env src/ingest.ts"
   },
   "dependencies": {
     "@treasury-chest/common": "*",
