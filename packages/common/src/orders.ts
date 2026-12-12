@@ -7,7 +7,7 @@ const BPS_PER_UNIT = 10_000;
 /** $10B: the most one order can be. */
 export const MAX_ORDER_CENTS = 10_000_000_000 * CENTS_PER_DOLLAR;
 
-export const ORDER_STATUSES = ["submitted", "filled", "cancelled"] as const;
+const ORDER_STATUSES = ["submitted", "filled", "cancelled"] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
@@ -25,7 +25,7 @@ export const placeOrderInput = z.strictObject({
 
 export type PlaceOrderInput = z.infer<typeof placeOrderInput>;
 
-export interface InterestTerms {
+interface InterestTerms {
   amountCents: number;
   yieldBps: number;
   term: Term;

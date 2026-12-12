@@ -78,12 +78,9 @@ describe("formatMonthDay", () => {
 });
 
 describe("formatTimestamp", () => {
-  it("shows a UTC timestamp as MMM D, h:mm AM/PM in the given time zone", () => {
-    expect(
-      formatTimestamp("2026-12-12T14:14:00.000Z", "America/New_York"),
-    ).toBe("Dec 12, 9:14 AM");
-    expect(
-      formatTimestamp("2026-12-11T19:31:00.000Z", "America/New_York"),
-    ).toBe("Dec 11, 2:31 PM");
+  // vitest.config.ts runs these tests in New York time.
+  it("shows a UTC timestamp as MMM D, h:mm AM/PM in the runtime's time zone", () => {
+    expect(formatTimestamp("2026-12-12T14:14:00.000Z")).toBe("Dec 12, 9:14 AM");
+    expect(formatTimestamp("2026-12-11T19:31:00.000Z")).toBe("Dec 11, 2:31 PM");
   });
 });

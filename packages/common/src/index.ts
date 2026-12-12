@@ -17,11 +17,9 @@ export {
 export {
   centsFromDollarText,
   estimatedInterest,
-  type InterestTerms,
   MAX_ORDER_CENTS,
-  ORDER_STATUSES,
   type OrderStatus,
   type PlaceOrderInput,
   placeOrderInput,
 } from "./orders.ts";
-export { TERMS, type Term, yearsFor } from "./terms.ts";
+export { TERMS, type Term } from "./terms.ts";

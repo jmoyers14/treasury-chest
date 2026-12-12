@@ -35,6 +35,33 @@ describe("estimatedInterest", () => {
     ).toBe(540_000);
   });
 
+  it("counts a year term as whole years: $1M at 5% for 1Y is $50,000, for 30Y $1,500,000", () => {
+    expect(
+      estimatedInterest({
+        amountCents: 100_000_000,
+        yieldBps: 500,
+        term: "1Y",
+      }),
+    ).toBe(5_000_000);
+    expect(
+      estimatedInterest({
+        amountCents: 100_000_000,
+        yieldBps: 500,
+        term: "30Y",
+      }),
+    ).toBe(150_000_000);
+  });
+
+  it("counts a month term as months over 12: $1M at 5% for 6M is $25,000", () => {
+    expect(
+      estimatedInterest({
+        amountCents: 100_000_000,
+        yieldBps: 500,
+        term: "6M",
+      }),
+    ).toBe(2_500_000);
+  });
+
   it("rounds to the nearest cent once, at the end", () => {
     // $1 × 4.37% × 1/12 = 0.3641… cents.
     expect(

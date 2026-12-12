@@ -53,18 +53,15 @@ const MONTH_DAY_FORMAT = new Intl.DateTimeFormat("en-US", {
 export const formatMonthDay = (date: string): string =>
   MONTH_DAY_FORMAT.format(new Date(date));
 
-/**
- * A UTC ISO timestamp as "Dec 12, 9:14 AM" in `timeZone`, which defaults to
- * the runtime's own (the user's, in a browser).
- */
-export const formatTimestamp = (iso: string, timeZone?: string): string =>
-  new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-  })
-    .format(new Date(iso))
+const TIMESTAMP_FORMAT = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** A UTC ISO timestamp as "Dec 12, 9:14 AM" in the runtime's time zone (the user's, in a browser). */
+export const formatTimestamp = (iso: string): string =>
+  TIMESTAMP_FORMAT.format(new Date(iso))
     // Newer ICU puts a narrow no-break space before AM/PM.
     .replace(" ", " ");
