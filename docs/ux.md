@@ -187,10 +187,11 @@ than one snapshot with the same `asOf`). `orders.list` rows therefore carry
 
 | Where | State | What the user sees |
 |---|---|---|
-| Curve | loading (`curves.latest` pending) | Gray `skel` block at the chart's size: "Loading the latest curve…". Title reads "Indicative yields" with no date. Overlay checkboxes hidden. |
+| Curve | loading (`curves.latest` pending, or the first-run refresh below still running) | Gray `skel` block at the chart's size: "Loading the latest curve…". Title reads "Indicative yields" with no date. Overlay checkboxes hidden. |
 | Ticket | loading or no curve | Fields and shortcut buttons disabled, yield and interest "—", Place order disabled, muted line "Order entry opens once rates load." |
 | History | loading | Three skeleton bars. |
-| Curve | Treasury unreachable (`curves.latest` is `null`) | Dashed box at the chart's size: red alert icon, **"Couldn't reach the US Treasury feed"**, "There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again." and a **Retry** button (`curves.refresh`, then refetch `curves.latest`). While running it reads "Retrying…" and is disabled. If it fails again, the box stays. |
+| Curve | first run (`curves.latest` returns `null`) | Not an error yet: on a fresh clone the startup ingestion is probably still fetching. The client calls `curves.refresh` once on its own (overlapping runs share one in-flight promise, so this just waits for the startup run), keeps the loading state until it settles, then refetches `curves.latest`. |
+| Curve | Treasury unreachable (`curves.latest` still `null` after that refresh, or the refresh fails) | Dashed box at the chart's size: red alert icon, **"Couldn't reach the US Treasury feed"**, "There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again." and a **Retry** button (`curves.refresh`, then refetch `curves.latest`). While running it reads "Retrying…" and is disabled. If it fails again, the box stays. |
 | History | no orders | Dashed box: "No orders yet. Pick a term on the curve and place your first order." |
 | Chart + ticket | term missing on this day | Gap in the line. Option reads "1.5M   no yield". Selecting it: yield "—", red line "No published yield for 1.5M on this date.", Place order disabled. |
 | Ticket | amount over $10B | Red line "The most one order can be is $10,000,000,000.", Place order disabled. |
