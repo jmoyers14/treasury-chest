@@ -59,7 +59,6 @@ Screen-level detail (layouts, copy, states) is in `docs/ux.md`.
   commit history tells the story.
 - **Conventional Commits** (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`,
   `chore:`). Commit each working step; small commits beat one big one.
-- When a scope cut is made, add it to the README's "What I cut and why" section
-  in the same PR.
+- When a scope cut is made, say so in the PR description.
 - Secrets live in `.env` files, which are gitignored; `.env.example` lists the
   keys. The app must still start with no `.env` at all.
