@@ -12,6 +12,9 @@ const PORT_SCHEMA = z.coerce.number().int().positive().default(3000);
 export interface ServerConfig {
   databasePath: string;
   port: number;
+  /** Null when `JWT_SECRET` is unset; the server then generates one per run. */
+  jwtSecret: string | null;
+  isProduction: boolean;
 }
 
 /** `DATABASE_PATH` overrides the default; a relative override is read from the repo root too. */
@@ -21,4 +24,6 @@ export const databasePathFor = (env: NodeJS.ProcessEnv): string =>
 export const serverConfigFor = (env: NodeJS.ProcessEnv): ServerConfig => ({
   databasePath: databasePathFor(env),
   port: PORT_SCHEMA.parse(env.PORT),
+  jwtSecret: env.JWT_SECRET || null,
+  isProduction: env.NODE_ENV === "production",
 });

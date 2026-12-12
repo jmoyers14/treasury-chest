@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { databasePathFor } from "./config.ts";
 import { buildContainer } from "./container.ts";
 import type { IngestionService } from "./services/IngestionService/IngestionService.ts";
@@ -6,7 +7,11 @@ import { INGESTION_SERVICE_TOKEN } from "./services/tokens.ts";
 /** `npm run ingest`: one ingestion run against the same database the server uses. */
 const main = async (): Promise<void> => {
   const databasePath = databasePathFor(process.env);
-  const container = buildContainer({ databasePath });
+  // This process signs no sessions, so a throwaway secret is enough.
+  const container = buildContainer({
+    databasePath,
+    sessionSecret: randomBytes(32).toString("base64"),
+  });
   const ingestionService = container.resolve<IngestionService>(
     INGESTION_SERVICE_TOKEN,
   );

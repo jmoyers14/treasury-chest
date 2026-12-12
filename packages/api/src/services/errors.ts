@@ -9,3 +9,10 @@ export class DomainError extends Error {
     this.name = new.target.name;
   }
 }
+
+/** One error for an unknown email and a wrong password, so a caller can't tell which. */
+export class InvalidCredentialsError extends DomainError {
+  constructor() {
+    super("Invalid email or password");
+  }
+}

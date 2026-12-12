@@ -48,7 +48,7 @@ the order if the snapshot the client showed is no longer the latest
 flowchart LR
   subgraph web["web: React + Vite"]
     direction TB
-    login["Login (later)"]
+    login["Sign in"]
     chart["Curve chart"]
     form["Order form"]
     history["Order history"]
@@ -58,13 +58,13 @@ flowchart LR
     direction TB
     subgraph routers["Routers"]
       direction LR
-      authR["auth (later)"]
+      authR["auth"]
       curvesR["curves"]
       ordersR["orders"]
     end
     subgraph services["Services"]
       direction LR
-      userS["UserService"]
+      authS["AuthService"]
       curveS["CurveService"]
       orderS["OrderService"]
       ingestS["IngestionService"]
@@ -83,7 +83,7 @@ flowchart LR
   feed["Treasury feed<br/>daily par yield XML"]
 
   web <-->|"tRPC over HTTP<br/>(AppRouter type only)"| routers
-  authR --> userS
+  authR --> authS
   curvesR --> curveS
   curvesR -->|"refresh"| ingestS
   ordersR --> orderS
@@ -246,7 +246,7 @@ place with rules of its own.
 | `CurveService` | `latest()`, `onOrBefore(date)` (the latest snapshot on or before a date, for overlays), `bySnapshotId(snapshotId)` (the exact curve that priced an order; stretch) | `curves` router |
 | `IngestionService` | `run()`: fetch, validate, store new or revised snapshots; returns a summary | startup, `npm run ingest`, `curves.refresh` |
 | `OrderService` | `place(userId, input)`, `list(userId)` | `orders` router |
-| `UserService` | `ensureDemoUser()`; later `login`, `fromSession` | startup, tRPC context, later the `auth` router |
+| `AuthService` | `ensureDemoUser()`, `login({ email, password })` (checks the password, returns `{ user, token }`), `userIdFor(token)` (the session's user id, or `null`), `byId(userId)` | startup, the `auth` router, `resolveUserId` |
 
 ### Rules (carried over from deep-bench)
 
@@ -556,14 +556,24 @@ under Assumptions.
 
 ## Auth and the user seam
 
-**v1:** on startup, `userService.ensureDemoUser()` looks up
-`demo@modernfi.test` by email, creates it (password `demo1234`) if it's
-missing, and returns it, so startup can hand its id to `resolveUserId`. The tRPC context
-resolves `ctx.userId` in **one function**, `resolveUserId(req)`, which for now
-returns the demo user. `protectedProcedure` requires `ctx.userId`. Every order
-query is filtered by that user id in the repository.
+On startup, `authService.ensureDemoUser()` looks up `demo@modernfi.test` by
+email and creates it (password `demo1234`) if it's missing, so the demo
+account can always sign in. The tRPC context resolves `ctx.userId` in **one
+function**, `resolveUserId(req)`, which reads the session cookie and calls
+`authService.userIdFor(token)`. That returns the user id, or `null` for an
+expired or tampered token or a user that no longer exists (deleting
+`data/app.db` recreates the demo user under a new id). `protectedProcedure`
+turns `null` into `UNAUTHORIZED`. Every order query is filtered by that user
+id in the repository.
 
-**Login chunk (later):** only `resolveUserId` and a new `auth` router change.
+**One service owns every auth rule.** `AuthService` holds the password check,
+the token's signing and expiry, and the user-exists check, so neither the
+router nor `resolveUserId` composes rules: `auth.login` calls
+`authService.login` and sets the cookie, and `resolveUserId` calls
+`authService.userIdFor`. JWT signing and scrypt hashing are private methods
+of `AuthServiceImpl`.
+
+**Details:**
 
 - `auth.login`, `auth.logout` and `auth.me`.
 - Passwords hashed with `scrypt` from `node:crypto`, stored as
@@ -572,11 +582,19 @@ query is filtered by that user id in the repository.
   `SameSite=Lax`, and `Secure` in production.
 - `JWT_SECRET` from env. If it's missing, the server generates one at startup
   and logs a warning, so sessions reset on restart.
-- A failed login always returns "Invalid email or password".
+- A failed login always returns "Invalid email or password"
+  (`InvalidCredentialsError` → `UNAUTHORIZED`), the same for an unknown email
+  and a wrong password. An unknown email is still checked against a dummy
+  hash, so response time doesn't reveal which emails exist.
+- `auth.logout` is public, so an expired session can still sign out.
+- Routers never touch Fastify: the context carries a `sessionCookie` with
+  `set(token)` and `clear()`.
 - There's no registration screen; the demo user is enough for the review.
-
-If time runs short, this chunk is the first cut. The app runs as the demo user,
-and nothing else changes.
+- `server.ts` builds the Fastify server without listening, so the router
+  tests drive it with `inject()` and check the real `Set-Cookie` headers.
+  Expiry and the deleted-user case are tested through
+  `authService.userIdFor`, moving the injected `Clock` (which jose's
+  `currentDate` reads) and swapping in a fresh database.
 
 ## API surface (tRPC)
 
@@ -588,7 +606,9 @@ and nothing else changes.
 | `curves.refresh` | mutation | runs ingestion, returns its summary |
 | `orders.place` | mutation | protected |
 | `orders.list` | query | protected |
-| `auth.login` / `logout` / `me` | | login chunk |
+| `auth.login({ email, password })` | mutation | sets the session cookie; `UNAUTHORIZED` "Invalid email or password" on failure |
+| `auth.logout` | mutation | clears the session cookie |
+| `auth.me` | query | protected; `{ email }` |
 
 `Curve` is `{ snapshotId, asOf, fetchedAt, source, points: { term, yieldBps }[] }`,
 with points in `TERMS` order and missing terms omitted.
