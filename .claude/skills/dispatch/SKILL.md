@@ -75,7 +75,7 @@ Rules:
 - Commit each working step with Conventional Commits.
 - Before opening the PR, run typecheck, lint and tests and make them pass.
 - Open a PR with gh pr create. Never merge it.
-- If you cut scope, add it to the README's "What I cut and why" in this PR.
+- If you cut scope, say so in the PR description.
 - Ask before anything irreversible or outside this worktree (deploying, Secret Manager, cloud resources, deleting data).
 - Don't fix out-of-scope problems; list them as "Follow-ups" in your reply.
 - When finished, reply with the PR URL and a 2–3 sentence summary.

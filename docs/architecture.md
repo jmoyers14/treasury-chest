@@ -234,7 +234,7 @@ this.transaction.run(() => {
 - With a connection pool (Postgres), the callback would have to receive
   repositories bound to the transaction's connection: `run((repos) => …)`. One
   SQLite connection makes that unnecessary. Moving to Postgres would bring that
-  shape back; that's noted in the README's "What I'd do next".
+  shape back.
 
 ## Services
 
@@ -598,8 +598,11 @@ of `AuthServiceImpl`.
   so a new user lands signed in. An email that already has a user, in any
   case (the column is `COLLATE NOCASE`), throws `EmailTakenError` →
   `CONFLICT` "An account with that email already exists." This tells a caller
-  which emails are registered, which `auth.login` is careful not to; it's
-  accepted for the demo and noted in the README.
+  which emails are registered, which `auth.login` is careful not to. It's
+  accepted for the demo, whose users are made up. The safer flow answers every
+  signup the same way ("Check your email to finish") and emails the address
+  owner instead, which needs email delivery and verification, both out of
+  scope.
 - `server.ts` builds the Fastify server without listening, so the router
   tests drive it with `inject()` and check the real `Set-Cookie` headers.
   Expiry and the deleted-user case are tested through
@@ -666,7 +669,7 @@ focus is enough.
    `npm run dev` working end to end.
 2. Ingestion (Treasury XML), `curves.latest`, and the curve chart.
 3. Orders: service, router, form, and history, with the must-have tests.
-4. README: quick start, assumptions, design notes, what I cut.
+4. README: quick start, assumptions, design notes.
 5. Login chunk.
 6. Polish: overlays, click-to-prefill, the 409 confirm, empty and error
    states.
@@ -681,7 +684,7 @@ focus is enough.
 
 ## Out of scope
 
-Each of these is listed with its reason in the README:
+Not built, on purpose:
 
 - real execution, fills and settlement
 - live or intraday quotes (no free official source exists)

@@ -85,8 +85,7 @@ sentence, fix the design before naming it.
   - "for now"
 
   The code outlives the build plan, and such comments go stale the day the
-  next chunk merges. Work still to do belongs in the PR description or the
-  README's "What I cut and why".
+  next chunk merges. Work still to do belongs in the PR description.
 
 ## Numbers, money and time
 
