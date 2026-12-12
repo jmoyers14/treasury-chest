@@ -273,8 +273,12 @@ When `orders.place` returns `CONFLICT`, the latest curve comes back in `data.cur
    it), there is no panel: the ticket shows the 422 line, "No published yield
    for 1.5M on this date.", and Place order is disabled, as for any missing
    term.
-3. Otherwise, in place of **Place order**, the ticket shows a panel (`pending-soft`
-   background, `pending-ink` text, 6px radius):
+3. Otherwise, the ticket shows a panel (`pending-soft` background,
+   `pending-ink` text, 6px radius) in place of the **Indicative yield**,
+   **Estimated interest** and note block and the **Place order** button. The
+   panel already states the new yield, and swapping it in, rather than adding
+   it below, keeps the ticket's height about the same, so order history
+   doesn't move:
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -287,9 +291,9 @@ When `orders.place` returns `CONFLICT`, the latest curve comes back in `data.cur
 
 4. **Confirm at 4.41%** resubmits against the new `snapshotId` with a new
    idempotency key, through the normal pending and success states.
-   **Cancel** closes the panel and leaves the form on the new curve.
+   **Cancel** closes the panel and brings the quote back, on the new curve.
 5. Editing the term or amount while the panel is open closes it and brings
-   **Place order** back, priced on the new curve. The next submit gets a new
+   the quote and **Place order** back, priced on the new curve. The next submit gets a new
    key.
 
 Inline, not a modal: the user keeps the order's term and amount in view while

@@ -142,8 +142,9 @@ export const OrderTicket = ({
           </div>
         </div>
 
-        <Quote curve={curve} term={term} amountCents={amountCents} />
-
+        {/* The panel takes the quote's place, not a new row, so the ticket
+            keeps its height and order history doesn't move. It states the
+            new yield itself. */}
         {outcome?.kind === "staleQuote" && draft ? (
           <StaleQuotePanel
             quoted={outcome.quoted}
@@ -151,13 +152,16 @@ export const OrderTicket = ({
             onCancel={dismiss}
           />
         ) : (
-          <button
-            type="submit"
-            disabled={!draft || isPending}
-            className={`${primaryButtonClass} h-11 w-full`}
-          >
-            {isPending ? "Placing order…" : "Place order"}
-          </button>
+          <>
+            <Quote curve={curve} term={term} amountCents={amountCents} />
+            <button
+              type="submit"
+              disabled={!draft || isPending}
+              className={`${primaryButtonClass} h-11 w-full`}
+            >
+              {isPending ? "Placing order…" : "Place order"}
+            </button>
+          </>
         )}
       </form>
 
@@ -211,7 +215,7 @@ const Quote = ({
   );
 };
 
-/** In place of Place order after a 409: confirm at the new yield, or cancel. */
+/** In place of the quote and Place order after a 409: confirm at the new yield, or cancel. */
 const StaleQuotePanel = ({
   quoted,
   current,
