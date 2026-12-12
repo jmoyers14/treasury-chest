@@ -310,6 +310,8 @@ Exact strings, matching `architecture.md`:
 | Submit | Place order / Placing order… |
 | Success | Order placed: {3M} · {$5,000,000} at {4.24%}. |
 | 409 | Rates updated: {3M} is now {4.41%}. Confirm? |
+| 409 detail, new close | You saw {4.24%} on the {Dec 11} curve. The {Dec 12, 2026} close just published. |
+| 409 detail, revised close | You saw {4.24%} on the {Dec 11} curve. The {Dec 11, 2026} close was revised. |
 | 412 | Rates are more than 3 business days old. |
 | 422 | No published yield for {1.5M} on this date. |
 | Over max | The most one order can be is $10,000,000,000. |

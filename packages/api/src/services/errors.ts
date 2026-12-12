@@ -1,3 +1,7 @@
+import type { Term } from "@treasury-chest/common";
+import type { Curve } from "../data-access/repositories/CurveRepository/CurveRepository.ts";
+import { MAX_RATE_AGE_BUSINESS_DAYS } from "./OrderService/OrderService.ts";
+
 /**
  * Base class for rule violations a service reports. Routers map each subclass
  * to a tRPC code; the error formatter sends its `name` as `data.reason` so the
@@ -24,5 +28,35 @@ export class InvalidCredentialsError extends DomainError {
 export class EmailTakenError extends DomainError {
   constructor() {
     super("An account with that email already exists.");
+  }
+}
+
+/** The client priced the order on a snapshot that is no longer the latest; carries the latest curve so it can re-quote. */
+export class StaleQuoteError extends DomainError {
+  constructor(readonly curve: Curve | null) {
+    super("Rates have updated since this quote.");
+  }
+}
+
+/** The latest snapshot is more than the allowed number of business days old. */
+export class StaleRatesError extends DomainError {
+  constructor() {
+    super(
+      `Rates are more than ${MAX_RATE_AGE_BUSINESS_DAYS} business days old.`,
+    );
+  }
+}
+
+/** The snapshot has no yield for the term (Treasury published none that day). */
+export class TermUnavailableError extends DomainError {
+  constructor(term: Term) {
+    super(`No published yield for ${term} on this date.`);
+  }
+}
+
+/** An idempotency key reused for a different term or amount: a client bug, never a retry. */
+export class IdempotencyMismatchError extends DomainError {
+  constructor() {
+    super("This idempotency key was already used for a different order.");
   }
 }

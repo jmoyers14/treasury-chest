@@ -9,10 +9,12 @@ import {
 } from "./services/AuthService/AuthService.ts";
 import type { CurveService } from "./services/CurveService/CurveService.ts";
 import type { IngestionService } from "./services/IngestionService/IngestionService.ts";
+import type { OrderService } from "./services/OrderService/OrderService.ts";
 import {
   AUTH_SERVICE_TOKEN,
   CURVE_SERVICE_TOKEN,
   INGESTION_SERVICE_TOKEN,
+  ORDER_SERVICE_TOKEN,
 } from "./services/tokens.ts";
 
 export const SESSION_COOKIE = "session";
@@ -30,6 +32,7 @@ export const servicesFrom = (container: DependencyContainer): Services => ({
   ingestionService: container.resolve<IngestionService>(
     INGESTION_SERVICE_TOKEN,
   ),
+  orderService: container.resolve<OrderService>(ORDER_SERVICE_TOKEN),
 });
 
 /** Lives apart from the Context type so only the server entry imports the container. */

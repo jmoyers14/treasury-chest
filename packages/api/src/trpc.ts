@@ -1,6 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import type { Context } from "./context.ts";
-import { DomainError } from "./services/errors.ts";
+import { DomainError, StaleQuoteError } from "./services/errors.ts";
 
 const t = initTRPC.context<Context>().create({
   errorFormatter: ({ shape, error }) => ({
@@ -8,6 +8,9 @@ const t = initTRPC.context<Context>().create({
     data: {
       ...shape.data,
       reason: error.cause instanceof DomainError ? error.cause.name : null,
+      // A stale quote sends the latest curve, so the client can re-quote
+      // without a second request.
+      curve: error.cause instanceof StaleQuoteError ? error.cause.curve : null,
     },
   }),
 });
