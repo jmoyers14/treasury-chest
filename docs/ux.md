@@ -210,15 +210,17 @@ narrow screens (min width 760px).
 
 | Column | Content | Align |
 |---|---|---|
-| Submitted | `createdAt` in the user's local time, `MMM D, h:mm A` | right, mono, muted |
-| Term | `3M` | right, mono, 500 |
+| Submitted | `createdAt` in the user's local time, `MMM D, h:mm A` | left, mono, muted |
+| Term | `3M` | left, mono, 500 |
 | Amount | `$5,000,000` | right, mono |
 | Yield | `4.24%` | right, mono |
 | Est. interest | `$53,000` (from `orders.list`) | right, mono |
-| Curve date | `asOf` of the snapshot that priced it, `MMM D` | right, mono |
+| Curve date | `asOf` of the snapshot that priced it, `MMM D` | left, mono |
 | Status | chip (below) | left |
 | (no header text; screen-reader label "Compare") | **View curve** / **Hide curve** link button | right |
 
+- Headers align with their cells: amounts and yields right-align so their
+  digits line up; dates, times, terms and the status left-align.
 - Rows are keyed by the order's `id`. A newly placed order appears at the top
   when `orders.list` refetches; the row whose `id` matches the order
   `orders.place` returned is tinted `selected` for ~2.5 s.
@@ -358,7 +360,9 @@ The theme is decided and lives in the theme chunk's `theme.css` (Tailwind v4
   or down.
 - **Type:** IBM Plex Sans (headings 600, UI 400/500). **Every financial
   number** (yields, amounts, bps, dates, times, terms) is IBM Plex Mono with
-  `tabular-nums`, right-aligned in tables.
+  `tabular-nums` where it stands alone: table cells, figures and form values.
+  Inside a sentence it stays in IBM Plex Sans. In tables, amounts, yields and
+  bps right-align; dates, times, terms and statuses left-align.
 - **Format:** yields to 2 decimals with `%` (`4.24%`), changes signed in bps
   (`+3 bps`), amounts USD with separators (`$5,000,000`).
 - **Shape:** `radius-control` 6px on buttons and inputs, `radius-card` 8px on

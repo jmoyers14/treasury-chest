@@ -21,7 +21,10 @@ const STATUS_CHIPS: Record<OrderStatus, { label: string; className: string }> =
     cancelled: { label: "Cancelled", className: "bg-divider text-muted" },
   };
 
+// Amounts and yields right-align so their digits line up; dates, times and
+// terms left-align like the text columns they read as.
 const numberCell = "px-3 py-2.5 text-right font-mono tabular-nums";
+const textFigureCell = "px-3 py-2.5 text-left font-mono tabular-nums";
 
 interface OrderHistoryProps {
   /** The order just placed, tinted so the user sees where it landed. */
@@ -74,10 +77,10 @@ export const OrderHistory = ({ highlightedOrderId }: OrderHistoryProps) => {
           <table className="w-full min-w-[760px] text-[13px]">
             <thead>
               <tr className="border-b border-divider text-xs text-muted">
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">
+                <th scope="col" className="px-3 py-2.5 text-left font-medium">
                   Submitted
                 </th>
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">
+                <th scope="col" className="px-3 py-2.5 text-left font-medium">
                   Term
                 </th>
                 <th scope="col" className="px-3 py-2.5 text-right font-medium">
@@ -89,7 +92,7 @@ export const OrderHistory = ({ highlightedOrderId }: OrderHistoryProps) => {
                 <th scope="col" className="px-3 py-2.5 text-right font-medium">
                   Est. interest
                 </th>
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">
+                <th scope="col" className="px-3 py-2.5 text-left font-medium">
                   Curve date
                 </th>
                 <th scope="col" className="px-3 py-2.5 text-left font-medium">
@@ -125,10 +128,12 @@ const OrderRow = ({
     <tr
       className={`border-b border-divider transition-colors duration-700 last:border-b-0 ${isHighlighted ? "bg-selected" : ""}`}
     >
-      <td className={`${numberCell} text-muted`}>
+      <td className={`${textFigureCell} text-muted`}>
         {formatTimestamp(order.createdAt)}
       </td>
-      <td className={`${numberCell} font-medium text-heading`}>{order.term}</td>
+      <td className={`${textFigureCell} font-medium text-heading`}>
+        {order.term}
+      </td>
       <td className={`${numberCell} text-heading`}>
         {formatCents(order.amountCents)}
       </td>
@@ -138,7 +143,7 @@ const OrderRow = ({
       <td className={numberCell}>
         {formatCents(order.estimatedInterestCents)}
       </td>
-      <td className={numberCell}>{formatMonthDay(order.asOf)}</td>
+      <td className={textFigureCell}>{formatMonthDay(order.asOf)}</td>
       <td className="px-3 py-2.5">
         <span
           className={`inline-block rounded-control px-2 py-0.5 text-xs font-medium ${chip.className}`}
