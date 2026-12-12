@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { TERMS } from "@treasury-chest/common";
+import {
+  marketDateOf,
+  monthsBetween,
+  TERMS,
+  yearMonthOf,
+} from "@treasury-chest/common";
 import { inject, injectable } from "tsyringe";
 import { z } from "zod";
 import type {
@@ -27,8 +32,6 @@ import type { IngestionService, IngestionSummary } from "./IngestionService.ts";
 // Treasury floors its par curve at zero; 25% is far above anything it has
 // published, so a value outside this range is a feed error.
 const MAX_YIELD_BPS = 2_500;
-// Treasury dates are New York market days, so "this month" is New York's.
-const MARKET_TIME_ZONE = "America/New_York";
 
 const VALID_DAY = z.object({
   asOf: z.iso.date(),
@@ -41,11 +44,6 @@ const VALID_DAY = z.object({
     )
     .min(1),
 });
-
-interface YearMonth {
-  year: number;
-  month: number;
-}
 
 interface StoreResult {
   inserted: number;
@@ -100,7 +98,7 @@ export class IngestionServiceImpl implements IngestionService {
    * a revision to a stored day is seen.
    */
   private async fetchDays(): Promise<CurveDay[]> {
-    const today = this.marketToday();
+    const today = marketDateOf(this.clock.now());
     const latest = this.curveRepository.latest();
     const requests = latest
       ? monthsBetween(yearMonthOf(latest.asOf), yearMonthOf(today)).map(
@@ -154,33 +152,7 @@ export class IngestionServiceImpl implements IngestionService {
     }
     return { inserted, revisedAsOfs };
   }
-
-  private marketToday(): string {
-    // en-CA formats as YYYY-MM-DD.
-    return this.clock
-      .now()
-      .toLocaleDateString("en-CA", { timeZone: MARKET_TIME_ZONE });
-  }
 }
-
-const yearMonthOf = (date: string): YearMonth => ({
-  year: Number(date.slice(0, 4)),
-  month: Number(date.slice(5, 7)),
-});
-
-const monthsBetween = (from: YearMonth, through: YearMonth): YearMonth[] => {
-  const months: YearMonth[] = [];
-  let { year, month } = from;
-  while (year * 12 + month <= through.year * 12 + through.month) {
-    months.push({ year, month });
-    month += 1;
-    if (month > 12) {
-      month = 1;
-      year += 1;
-    }
-  }
-  return months;
-};
 
 /** Compares two days' points regardless of order. */
 const keyOf = (points: CurvePoint[]): string =>
