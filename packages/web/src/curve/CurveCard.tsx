@@ -96,7 +96,7 @@ export const CurveCard = ({ selectedTerm, onSelectTerm }: CurveCardProps) => {
 };
 
 const OverlayToggles = ({ overlays }: { overlays: Overlay[] }) => (
-  <fieldset className="flex flex-col items-end gap-1">
+  <fieldset className="flex flex-col items-start gap-1">
     <legend className="sr-only">Compare with</legend>
     {overlays.map((overlay) => (
       <label
