@@ -14,6 +14,35 @@ can run with `npm install && npm run dev` and no accounts, keys or Docker.
   boundaries.
 - **`docs/coding-style.md`**: read it before writing or changing code.
 
+## Design
+
+Tokens live in `packages/web/src/styles/theme.css` (Tailwind v4 `@theme`). It
+resets Tailwind's default palette, so classes like `slate-500` don't exist.
+Screen-level detail (layouts, copy, states) is in `docs/ux.md`.
+
+- Use the semantic tokens (`bg-app`, `bg-card`, `text-heading`, `text-body`,
+  `text-muted`, `bg-action`, `border-line`, `border-field`, etc.) in
+  components, not raw scale colors, where one fits.
+- Meaning colors only: green = up/filled, red = down, errors and destructive
+  actions, amber = pending. Order status chips: `submitted` = `pending-*`
+  (amber), `filled` = `filled-*` (green), `cancelled` = `divider`/`muted`
+  (gray; cancelling isn't a failure). Never use them for decoration, and never
+  use the primary blue to mean up or down.
+- Every financial number (yields, amounts, bps, dates, times, terms like `10Y`)
+  uses `font-mono tabular-nums` and right-aligns in tables. Format with
+  `common`'s helpers: yields to 2 decimals with `%` (`4.15%`), changes signed
+  (`+3 bps`), amounts USD with separators (`$5,000,000`).
+- IBM Plex Sans: headings 600, UI text 400/500. No display or decorative fonts.
+- `rounded-control` (6px) on buttons and inputs, `rounded-card` (8px) on cards.
+  1px borders, no heavy shadows, no pill buttons. Focusable controls use the
+  `focus-ring` utility (`packages/web/src/index.css`).
+- Charts take colors from the series tokens: current curve `series-current`
+  (solid), comparisons `series-compare` (dashed), grid `series-grid`, axes
+  `series-axis`.
+- Icons come from `lucide-react` only, sized 16-20px inline. Don't mix in other
+  icon sets.
+- Light mode only for now.
+
 ## Roles
 
 - **Captain:** the session the developer starts directly. We decide on the work
