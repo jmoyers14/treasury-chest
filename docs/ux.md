@@ -104,6 +104,10 @@ arrive with that chunk.
 - **Overlay checkboxes**, top right, both off by default: **1 month ago** and
   **1 year ago**, each with a legend swatch of its dash pattern. Checking one
   fetches `curves.onOrBefore({ date })` for `asOf` minus one month or one year.
+  While it loads, the box stays checked and the line appears when it arrives.
+  If it returns `null` (nothing stored that far back), no line is drawn and a
+  muted 12px note under the checkboxes reads "No stored curve for 1 year ago."
+  (or 1 month ago).
 - **Chart** (Recharts), aspect 760:300, full card width:
   - Categorical x-axis of the 14 `TERMS`, in order, evenly spaced, mono 11px
     `series-axis`. The selected term's label is `selected-ink`, 600.
@@ -134,8 +138,8 @@ Title "New order" (h2, 16px/600). Top to bottom:
    `1.5M   no yield`. Default `3M`. The chart and the select drive the same value.
 2. **Amount:** a text input with a `$` prefix, mono, right-aligned,
    `inputmode="numeric"`. It accepts digits only and shows thousands separators
-   as you type (`5,000,000`). Whole dollars; it's sent as `amountCents`. Default
-   `5,000,000`. Under it, shortcut buttons **$1M · $5M · $10M · $25M** set the
+   as you type (`5,000,000`). Whole dollars; it's sent as `amountCents`. Empty or
+   `0` counts as no amount. Default `5,000,000`. Under it, shortcut buttons **$1M · $5M · $10M · $25M** set the
    amount.
 3. A divider, then:
    - **Indicative yield**: 22px mono, the selected term's yield on the curve
@@ -184,7 +188,7 @@ year overlays and their checkboxes, and shows a strip above the chart:
 ```
 
 The delta is signed bps (`+3 bps`, `−4 bps`, `±0 bps`) in `up` or `down` color
-(it describes the curve's move, not a gain or loss). If today has no yield for
+(it describes the curve's move, not a gain or loss); `±0 bps` is `muted`. If today has no yield for
 that term it reads "no yield today". Its row (tracked by `id`) is tinted
 `primary-50` while shown. **Hide curve** or **Back to overlays** returns to normal. The order's
 curve comes from `curves.bySnapshotId({ snapshotId })`, a query the stretch
@@ -201,6 +205,7 @@ than one snapshot with the same `asOf`). `orders.list` rows therefore carry
 | History | loading | Three skeleton bars. |
 | Curve | first run (`curves.latest` returns `null`) | Not an error yet: on a fresh clone the startup ingestion is probably still fetching. The client calls `curves.refresh` once on its own (overlapping runs share one in-flight promise, so this just waits for the startup run), keeps the loading state until it settles, then refetches `curves.latest`. |
 | Curve | Treasury unreachable (`curves.latest` still `null` after that refresh, or the refresh fails) | Dashed box at the chart's size: red alert icon, **"Couldn't reach the US Treasury feed"**, "There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again." and a **Retry** button (`curves.refresh`, then refetch `curves.latest`). While running it reads "Retrying…" and is disabled. If it fails again, the box stays. |
+| History | `orders.list` fails | Red line in the card: "Couldn't load your orders." with a **Retry** link button that refetches. |
 | History | no orders | Dashed box: "No orders yet. Pick a term on the curve and place your first order." |
 | Chart + ticket | term missing on this day | Gap in the line. Option reads "1.5M   no yield". Selecting it: yield "—", red line "No published yield for 1.5M on this date.", Place order disabled. |
 | Ticket | amount over $10B | Red line "The most one order can be is $10,000,000,000.", Place order disabled. |
@@ -267,6 +272,8 @@ Exact strings, matching `architecture.md`:
 | Treasury down | Couldn't reach the US Treasury feed / There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again. / Retry / Retrying… |
 | History subtitle | Recorded, not executed. Newest first. |
 | History empty | No orders yet. Pick a term on the curve and place your first order. |
+| History failed | Couldn't load your orders. / Retry |
+| Overlay missing | No stored curve for {1 year ago}. |
 | Login error | Invalid email or password |
 
 ## Order status
