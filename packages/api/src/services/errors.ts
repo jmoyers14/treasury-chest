@@ -12,3 +12,10 @@ export class DomainError extends Error {
 
 /** Treasury's feed couldn't be fetched: the network failed, it timed out, or it answered with an error status. */
 export class TreasuryUnavailableError extends DomainError {}
+
+/** One error for an unknown email and a wrong password, so a caller can't tell which. */
+export class InvalidCredentialsError extends DomainError {
+  constructor() {
+    super("Invalid email or password");
+  }
+}

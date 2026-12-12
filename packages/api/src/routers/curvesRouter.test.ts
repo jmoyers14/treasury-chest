@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { servicesFrom } from "../createContext.ts";
 import { CURVE_SOURCE_TOKEN } from "../integrations/tokens.ts";
 import { appRouter } from "../router.ts";
+import { NO_SESSION_COOKIE } from "../testing/noSessionCookie.ts";
 import { FixtureCurveSource } from "../testing/FixtureCurveSource.ts";
 import { buildTestContainer } from "../testing/testContainer.ts";
 import { createCallerFactory } from "../trpc.ts";
@@ -15,7 +16,11 @@ const callerWith = (fixtureFileByPeriod: Record<string, string>) => {
     CURVE_SOURCE_TOKEN,
     new FixtureCurveSource(fixtureFileByPeriod),
   );
-  return createCaller({ userId: null, services: servicesFrom(container) });
+  return createCaller({
+    userId: null,
+    sessionCookie: NO_SESSION_COOKIE,
+    services: servicesFrom(container),
+  });
 };
 
 describe("curves router", () => {

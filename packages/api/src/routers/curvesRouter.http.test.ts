@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { servicesFrom } from "../createContext.ts";
 import { CURVE_SOURCE_TOKEN } from "../integrations/tokens.ts";
 import { appRouter } from "../router.ts";
+import { NO_SESSION_COOKIE } from "../testing/noSessionCookie.ts";
 import { buildTestContainer } from "../testing/testContainer.ts";
 import { UnreachableCurveSource } from "../testing/UnreachableCurveSource.ts";
 
@@ -22,7 +23,11 @@ const postTo = async (path: string): Promise<Response> => {
       headers: { "content-type": "application/json" },
     }),
     router: appRouter,
-    createContext: () => ({ userId: null, services: servicesFrom(container) }),
+    createContext: () => ({
+      userId: null,
+      sessionCookie: NO_SESSION_COOKIE,
+      services: servicesFrom(container),
+    }),
   });
 };
 

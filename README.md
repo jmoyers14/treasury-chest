@@ -17,7 +17,7 @@ npm run dev
 - Database: `data/app.db` at the repo root, created on first run. Delete it to reset.
 - **The first run needs internet.** On start, the API fetches the US Treasury's daily par yield curve (two years for an empty database, then just the months since the latest stored day) in the background. There is no offline fallback: until a fetch succeeds, `curves.latest` returns `null`.
 
-Demo user: `demo@modernfi.test` / `demo1234`. It is created on startup; for now every request runs as this user.
+Sign in as `demo@modernfi.test` / `demo1234` (the Sign in screen shows it, with a **Use demo** button). The user is created on startup. Sessions last 8 hours; without a `JWT_SECRET` in `.env` the API generates one at startup, so restarting it signs everyone out.
 
 Optional settings are listed in `.env.example`.
 

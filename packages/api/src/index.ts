@@ -1,44 +1,34 @@
 import { buildContainer } from "./container.ts";
-import {
-  fastifyTRPCPlugin,
-  type FastifyTRPCPluginOptions,
-} from "@trpc/server/adapters/fastify";
-import Fastify from "fastify";
+import { randomBytes } from "node:crypto";
 import { serverConfigFor } from "./config.ts";
-import { createContextFactory } from "./createContext.ts";
-import { type AppRouter, appRouter } from "./router.ts";
 import type { IngestionService } from "./services/IngestionService/IngestionService.ts";
+import { buildServer } from "./server.ts";
 import {
+  AUTH_SERVICE_TOKEN,
   INGESTION_SERVICE_TOKEN,
-  USER_SERVICE_TOKEN,
 } from "./services/tokens.ts";
-import type { UserService } from "./services/UserService/UserService.ts";
+import type { AuthService } from "./services/AuthService/AuthService.ts";
 
 const main = async (): Promise<void> => {
-  const { databasePath, port } = serverConfigFor(process.env);
-  const container = buildContainer({ databasePath });
-  const demoUser = container
-    .resolve<UserService>(USER_SERVICE_TOKEN)
-    .ensureDemoUser();
+  const { databasePath, port, jwtSecret, isProduction } = serverConfigFor(
+    process.env,
+  );
+  const sessionSecret = jwtSecret ?? randomBytes(32).toString("base64");
+  const container = buildContainer({ databasePath, sessionSecret });
+  // So demo@modernfi.test / demo1234 can always sign in.
+  container.resolve<AuthService>(AUTH_SERVICE_TOKEN).ensureDemoUser();
 
-  const server = Fastify({ logger: true });
+  const server = await buildServer({
+    container,
+    isSecureCookie: isProduction,
+    logger: true,
+  });
   server.log.info({ databasePath }, "database opened");
-
-  server.get("/health", () => "ok");
-
-  const trpcOptions: FastifyTRPCPluginOptions<AppRouter>["trpcOptions"] = {
-    router: appRouter,
-    createContext: createContextFactory({ container, demoUserId: demoUser.id }),
-    onError: ({ path, error }) => {
-      if (error.code === "INTERNAL_SERVER_ERROR") {
-        server.log.error(
-          { path, err: error.cause ?? error },
-          "unhandled request error",
-        );
-      }
-    },
-  };
-  await server.register(fastifyTRPCPlugin, { prefix: "/trpc", trpcOptions });
+  if (!jwtSecret) {
+    server.log.warn(
+      "JWT_SECRET is not set: using a random secret, so sessions reset when the server restarts",
+    );
+  }
 
   await server.listen({ port, host: "127.0.0.1" });
 

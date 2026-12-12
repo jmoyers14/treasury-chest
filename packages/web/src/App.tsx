@@ -1,35 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import type { Term } from "@treasury-chest/common";
-import { useState } from "react";
-import { CurveCard } from "./curve/CurveCard.tsx";
-import { trpc } from "./trpc.ts";
+import { Desk } from "./Desk.tsx";
+import { SignIn } from "./SignIn.tsx";
+import { isUnauthorized, trpc } from "./trpc.ts";
 
+/** No router: `auth.me` alone picks Sign in or the Desk (docs/ux.md § Auth states). */
 export const App = () => {
-  const [selectedTerm, setSelectedTerm] = useState<Term>("3M");
-
-  return (
-    <main className="mx-auto max-w-[1200px] space-y-6 p-6">
-      <header className="space-y-1">
-        <p className="text-xl font-semibold text-heading">Treasury Chest</p>
-        <SignedInAs />
-      </header>
-      <CurveCard selectedTerm={selectedTerm} onSelectTerm={setSelectedTerm} />
-    </main>
-  );
-};
-
-const SignedInAs = () => {
   const me = useQuery(trpc.auth.me.queryOptions());
 
+  // Blank, not a spinner, so a signed-in reload never flashes Sign in.
   if (me.isPending) {
-    return <p className="text-muted">Loading…</p>;
+    return <div className="min-h-screen bg-app" />;
   }
-  if (me.isError) {
-    return (
-      <p className="text-rejected-ink">
-        Couldn't reach the API: {me.error.message}
-      </p>
-    );
+  // A network blip on a background refetch keeps the Desk; only a confirmed
+  // UNAUTHORIZED, or never having had a user, shows Sign in.
+  if (!me.data || (me.isError && isUnauthorized(me.error))) {
+    return <SignIn />;
   }
-  return <p className="text-muted">Signed in as {me.data.email}</p>;
+  return <Desk email={me.data.email} />;
 };

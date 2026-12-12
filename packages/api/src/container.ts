@@ -22,17 +22,19 @@ import {
   CURVE_SOURCE_TOKEN,
   LOGGER_TOKEN,
 } from "./integrations/tokens.ts";
+import { AuthServiceImpl } from "./services/AuthService/AuthServiceImpl.ts";
 import { CurveServiceImpl } from "./services/CurveService/CurveServiceImpl.ts";
 import { IngestionServiceImpl } from "./services/IngestionService/IngestionServiceImpl.ts";
 import {
+  AUTH_SERVICE_TOKEN,
   CURVE_SERVICE_TOKEN,
   INGESTION_SERVICE_TOKEN,
-  USER_SERVICE_TOKEN,
+  SESSION_SECRET_TOKEN,
 } from "./services/tokens.ts";
-import { UserServiceImpl } from "./services/UserService/UserServiceImpl.ts";
 
 export interface ContainerOptions {
   databasePath: string;
+  sessionSecret: string;
 }
 
 /**
@@ -42,11 +44,13 @@ export interface ContainerOptions {
  */
 export const buildContainer = ({
   databasePath,
+  sessionSecret,
 }: ContainerOptions): DependencyContainer => {
   const container = rootContainer.createChildContainer();
   const perContainer = { lifecycle: Lifecycle.ContainerScoped };
 
   container.registerInstance(DATABASE_TOKEN, openDatabase(databasePath));
+  container.registerInstance(SESSION_SECRET_TOKEN, sessionSecret);
   container.register(
     TRANSACTION_TOKEN,
     { useClass: TransactionImpl },
@@ -70,8 +74,8 @@ export const buildContainer = ({
   );
   container.register(LOGGER_TOKEN, { useClass: ConsoleLogger }, perContainer);
   container.register(
-    USER_SERVICE_TOKEN,
-    { useClass: UserServiceImpl },
+    AUTH_SERVICE_TOKEN,
+    { useClass: AuthServiceImpl },
     perContainer,
   );
   container.register(
