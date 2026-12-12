@@ -42,8 +42,8 @@ Screen-level detail (layouts, copy, states) is in `docs/ux.md`.
   1px borders, no shadows, no pill buttons. Focusable controls use the
   `focus-ring` utility (`packages/web/src/index.css`).
 - Charts take colors from the series tokens: current curve `series-current`
-  (solid), comparisons `series-compare` (dashed), grid `series-grid`, axes
-  `series-axis`.
+  (solid), comparisons `series-compare` (dashed `6 4` and dotted `2 4`, one
+  pattern per overlay), grid `series-grid`, axes `series-axis`.
 - Icons come from `lucide-react` only, sized 16-20px inline. Don't mix in other
   icon sets.
 - Light mode only for now.
