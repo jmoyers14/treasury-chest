@@ -509,7 +509,7 @@ Inside one `transaction.run`, in this order:
 
 | Domain error | tRPC code | Client behavior |
 |---|---|---|
-| `StaleQuoteError` | `CONFLICT` (409), with the latest curve in `data` | "Rates updated: 3M is now 4.41%. Confirm?" Confirming resubmits against the new snapshot with a new key. |
+| `StaleQuoteError` | `CONFLICT` (409), with the latest curve in `data.curve` | "Rates updated: 3M is now 4.41%. Confirm?" Confirming resubmits against the new snapshot with a new key. |
 | `StaleRatesError` | `PRECONDITION_FAILED` (412) | "Rates are more than 3 business days old." |
 | `TermUnavailableError` | `UNPROCESSABLE_CONTENT` (422) | "No published yield for 1.5M on this date." |
 | `IdempotencyMismatchError` | `BAD_REQUEST` (400) | Shouldn't happen from our client; it indicates a bug. |
