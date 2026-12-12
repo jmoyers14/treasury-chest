@@ -55,7 +55,10 @@ history**.
    yield and the curve date that priced it, marked **Submitted**.
 
 If the curve changed after your page loaded (Treasury published a new close or
-revised the one you saw), the order isn't placed. 
+revised the one you saw), the order isn't placed. The ticket shows "Rates
+updated: 3M is now 4.41%. Confirm?" with the new curve already on screen.
+**Confirm** places it at the new yield; **Cancel** keeps the form on the new
+curve without placing anything.
 
 ## Assumptions
 
