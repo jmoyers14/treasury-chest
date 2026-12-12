@@ -4,6 +4,7 @@ import type { Term } from "@treasury-chest/common";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useRef, useState } from "react";
 import { reasonOf, trpc } from "../trpc.ts";
+import { type KeyedOrder, keyedOrderFor } from "./idempotencyKey.ts";
 
 export type Order = inferRouterOutputs<AppRouter>["orders"]["place"];
 
@@ -24,13 +25,6 @@ export type PlaceOutcome =
   | { kind: "failed"; message: string };
 
 const MAX_AUTOMATIC_RETRIES = 2;
-
-/** An idempotency key and the order it was made for. */
-interface KeyedOrder {
-  term: Term;
-  amountCents: number;
-  idempotencyKey: string;
-}
 
 /**
  * `orders.place` with the client half of idempotency (docs/architecture.md §
@@ -60,12 +54,8 @@ export const usePlaceOrder = ({
   );
 
   const place = (draft: OrderDraft) => {
-    const idempotencyKey = keyFor(keyed.current, draft);
-    keyed.current = {
-      term: draft.term,
-      amountCents: draft.amountCents,
-      idempotencyKey,
-    };
+    keyed.current = keyedOrderFor(keyed.current, draft);
+    const { idempotencyKey } = keyed.current;
     setOutcome(null);
     placeOrder.mutate(
       {
@@ -108,11 +98,6 @@ export const usePlaceOrder = ({
     isPending: placeOrder.isPending,
   };
 };
-
-const keyFor = (keyed: KeyedOrder | null, draft: OrderDraft): string =>
-  keyed?.term === draft.term && keyed.amountCents === draft.amountCents
-    ? keyed.idempotencyKey
-    : crypto.randomUUID();
 
 const failureFor = (reason: string | null, term: Term): PlaceOutcome => {
   if (reason === "StaleRatesError") {
