@@ -8,7 +8,8 @@ import { z } from "zod";
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const DEFAULT_DATABASE_PATH = "data/app.db";
 const PORT_SCHEMA = z.coerce.number().int().positive().default(3000);
-const SESSION_COOKIE_NAME = "session";
+/** The session cookie's name in production, and the stem of the dev name. */
+export const SESSION_COOKIE_NAME = "session";
 
 export interface ServerConfig {
   databasePath: string;

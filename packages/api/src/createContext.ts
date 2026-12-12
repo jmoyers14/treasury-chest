@@ -2,6 +2,7 @@ import type { CookieSerializeOptions } from "@fastify/cookie";
 import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { DependencyContainer } from "tsyringe";
+import { SESSION_COOKIE_NAME } from "./config.ts";
 import type { Context, Services, SessionCookie } from "./context.ts";
 import {
   type AuthService,
@@ -17,13 +18,11 @@ import {
   ORDER_SERVICE_TOKEN,
 } from "./services/tokens.ts";
 
-/** The session cookie's name when the server is given none, as in tests. */
-export const SESSION_COOKIE = "session";
-
 export interface ContextOptions {
   container: DependencyContainer;
   /** `Secure` cookies only reach the server over HTTPS, so production only. */
   isSecureCookie: boolean;
+  /** Defaults to `SESSION_COOKIE_NAME`, as in tests. */
   sessionCookieName?: string;
 }
 
@@ -41,7 +40,7 @@ export const servicesFrom = (container: DependencyContainer): Services => ({
 export const createContextFactory = ({
   container,
   isSecureCookie,
-  sessionCookieName = SESSION_COOKIE,
+  sessionCookieName = SESSION_COOKIE_NAME,
 }: ContextOptions) => {
   const services = servicesFrom(container);
   const cookieOptions: CookieSerializeOptions = {

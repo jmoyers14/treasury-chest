@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { DependencyContainer } from "tsyringe";
 import { describe, expect, it } from "vitest";
-import { SESSION_COOKIE } from "../createContext.ts";
+import { SESSION_COOKIE_NAME } from "../config.ts";
 import { buildServer } from "../server.ts";
 import type { AuthService } from "../services/AuthService/AuthService.ts";
 import { AUTH_SERVICE_TOKEN } from "../services/tokens.ts";
@@ -44,12 +44,14 @@ const me = (server: FastifyInstance, sessionToken?: string) =>
   server.inject({
     method: "GET",
     url: "/trpc/auth.me",
-    cookies: sessionToken ? { [SESSION_COOKIE]: sessionToken } : {},
+    cookies: sessionToken ? { [SESSION_COOKIE_NAME]: sessionToken } : {},
   });
 
 const sessionTokenFrom = async (server: FastifyInstance): Promise<string> => {
   const response = await login(server, DEMO);
-  const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
+  const cookie = response.cookies.find(
+    ({ name }) => name === SESSION_COOKIE_NAME,
+  );
   if (!cookie) {
     throw new Error("login set no session cookie");
   }
@@ -75,7 +77,9 @@ describe("auth.register", () => {
     expect(JSON.parse(response.body).result.data).toEqual({
       email: NEW_USER.email,
     });
-    const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
+    const cookie = response.cookies.find(
+      ({ name }) => name === SESSION_COOKIE_NAME,
+    );
     expect(cookie).toMatchObject({
       path: "/",
       httpOnly: true,
@@ -144,7 +148,9 @@ describe("auth.login", () => {
     const response = await login(server, DEMO);
 
     expect(response.statusCode).toBe(200);
-    const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
+    const cookie = response.cookies.find(
+      ({ name }) => name === SESSION_COOKIE_NAME,
+    );
     expect(cookie).toMatchObject({
       path: "/",
       httpOnly: true,
@@ -176,7 +182,9 @@ describe("auth.login", () => {
 
     const response = await login(server, DEMO);
 
-    const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
+    const cookie = response.cookies.find(
+      ({ name }) => name === SESSION_COOKIE_NAME,
+    );
     expect(cookie?.secure).toBe(true);
   });
 
@@ -266,11 +274,13 @@ describe("auth.logout", () => {
       url: "/trpc/auth.logout",
       headers: { "content-type": "application/json" },
       payload: "{}",
-      cookies: { [SESSION_COOKIE]: token },
+      cookies: { [SESSION_COOKIE_NAME]: token },
     });
 
     expect(response.statusCode).toBe(200);
-    const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
+    const cookie = response.cookies.find(
+      ({ name }) => name === SESSION_COOKIE_NAME,
+    );
     expect(cookie).toMatchObject({ value: "", path: "/", httpOnly: true });
     expect(cookie?.expires?.getTime()).toBeLessThanOrEqual(Date.now());
   });

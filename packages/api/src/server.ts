@@ -12,7 +12,7 @@ export interface ServerOptions {
   container: DependencyContainer;
   isSecureCookie: boolean;
   logger: boolean;
-  /** Defaults to `session`. */
+  /** Defaults to `SESSION_COOKIE_NAME`. */
   sessionCookieName?: string;
 }
 
