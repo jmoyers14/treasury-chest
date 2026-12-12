@@ -7,7 +7,7 @@ interface DeskProps {
   email: string;
 }
 
-/** The signed-in screen. The curve, order ticket and history arrive in later chunks. */
+/** The signed-in screen: the header with the user and Sign out, above the page body. */
 export const Desk = ({ email }: DeskProps) => (
   <div className="min-h-screen bg-app text-sm">
     <DeskHeader email={email} />
