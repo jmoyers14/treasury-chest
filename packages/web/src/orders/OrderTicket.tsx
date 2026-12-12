@@ -233,8 +233,9 @@ const StaleQuotePanel = ({
       You saw <span className="font-mono">{formatBps(quoted.yieldBps)}</span> on
       the <span className="font-mono">{formatMonthDay(quoted.asOf)}</span>{" "}
       curve. The{" "}
-      <span className="font-mono">{formatMarketDate(current.asOf)}</span> close
-      just published.
+      <span className="font-mono">{formatMarketDate(current.asOf)}</span> close{" "}
+      {/* Same market date: Treasury revised the close the user saw. */}
+      {quoted.asOf === current.asOf ? "was revised." : "just published."}
     </p>
     <div className="flex gap-2">
       {/* Submits the form, so Confirm goes through the same pending and success states. */}
