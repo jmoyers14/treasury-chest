@@ -230,7 +230,7 @@ place with rules of its own.
 
 | Service | Public methods | Called by |
 |---|---|---|
-| `CurveService` | `latest()`, `onOrBefore(date)` (the latest snapshot on or before a date, for overlays) | `curves` router |
+| `CurveService` | `latest()`, `onOrBefore(date)` (the latest snapshot on or before a date, for overlays), `bySnapshotId(snapshotId)` (the exact curve that priced an order; stretch) | `curves` router |
 | `IngestionService` | `run()`: fetch, validate, store new or revised snapshots; returns a summary | startup, `npm run ingest`, `curves.refresh` |
 | `OrderService` | `place(userId, input)`, `list(userId)` | `orders` router |
 | `UserService` | `ensureDemoUser()`; later `login`, `fromSession` | startup, tRPC context, later the `auth` router |
@@ -526,8 +526,8 @@ switches on a name, not a status code.
 - Clear it after a success.
 
 **`orders.list`:** the current user's orders, newest first. Each carries `term`,
-`amountCents`, `yieldBps`, `status`, `asOf` (from its snapshot), `createdAt`, and
-`estimatedInterestCents`. That last one is computed on read by `common`'s
+`amountCents`, `yieldBps`, `status`, `snapshotId`, `asOf` (from its snapshot),
+`createdAt`, and `estimatedInterestCents`. That last one is computed on read by `common`'s
 `estimatedInterest`, never stored.
 
 **Estimated interest** is simple interest:
@@ -565,6 +565,7 @@ and nothing else changes.
 |---|---|---|
 | `curves.latest` | query | `Curve \| null` |
 | `curves.onOrBefore({ date })` | query | for overlays (1 month ago, 1 year ago) |
+| `curves.bySnapshotId({ snapshotId })` | query | `Curve`; stretch (step 7): the curve that priced an order |
 | `curves.refresh` | mutation | runs ingestion, returns its summary |
 | `orders.place` | mutation | protected |
 | `orders.list` | query | protected |
@@ -572,6 +573,10 @@ and nothing else changes.
 
 `Curve` is `{ snapshotId, asOf, fetchedAt, source, points: { term, yieldBps }[] }`,
 with points in `TERMS` order and missing terms omitted.
+
+`curves.bySnapshotId` isn't `onOrBefore(asOf)`: a revised day has several
+snapshots with the same `asOf`, so only the id returns the exact curve that
+priced the order.
 
 ## Web
 
