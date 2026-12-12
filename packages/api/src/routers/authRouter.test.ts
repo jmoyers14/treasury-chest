@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { DependencyContainer } from "tsyringe";
 import { describe, expect, it } from "vitest";
+import { SESSION_COOKIE } from "../createContext.ts";
 import { CLOCK_TOKEN } from "../integrations/tokens.ts";
 import { buildServer } from "../server.ts";
 import { USER_SERVICE_TOKEN } from "../services/tokens.ts";
@@ -51,12 +52,12 @@ const me = (server: FastifyInstance, sessionToken?: string) =>
   server.inject({
     method: "GET",
     url: "/trpc/auth.me",
-    cookies: sessionToken ? { session: sessionToken } : {},
+    cookies: sessionToken ? { [SESSION_COOKIE]: sessionToken } : {},
   });
 
 const sessionTokenFrom = async (server: FastifyInstance): Promise<string> => {
   const response = await login(server, DEMO);
-  const cookie = response.cookies.find(({ name }) => name === "session");
+  const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
   if (!cookie) {
     throw new Error("login set no session cookie");
   }
@@ -79,7 +80,7 @@ describe("auth.login", () => {
     const response = await login(server, DEMO);
 
     expect(response.statusCode).toBe(200);
-    const cookie = response.cookies.find(({ name }) => name === "session");
+    const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
     expect(cookie).toMatchObject({
       path: "/",
       httpOnly: true,
@@ -111,7 +112,7 @@ describe("auth.login", () => {
 
     const response = await login(server, DEMO);
 
-    const cookie = response.cookies.find(({ name }) => name === "session");
+    const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
     expect(cookie?.secure).toBe(true);
   });
 
@@ -193,11 +194,11 @@ describe("auth.logout", () => {
       url: "/trpc/auth.logout",
       headers: { "content-type": "application/json" },
       payload: "{}",
-      cookies: { session: token },
+      cookies: { [SESSION_COOKIE]: token },
     });
 
     expect(response.statusCode).toBe(200);
-    const cookie = response.cookies.find(({ name }) => name === "session");
+    const cookie = response.cookies.find(({ name }) => name === SESSION_COOKIE);
     expect(cookie).toMatchObject({ value: "", path: "/", httpOnly: true });
     expect(cookie?.expires?.getTime()).toBeLessThanOrEqual(Date.now());
   });
