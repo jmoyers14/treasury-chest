@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { describe, expect, it } from "vitest";
 import type { Context } from "./context.ts";
+import { servicesFrom } from "./createContext.ts";
 import { appRouter } from "./router.ts";
 import { USER_SERVICE_TOKEN } from "./services/tokens.ts";
 import type { UserService } from "./services/UserService/UserService.ts";
@@ -9,11 +10,10 @@ import { createCallerFactory } from "./trpc.ts";
 
 const createCaller = createCallerFactory(appRouter);
 
-const contextFor = (userId: string | null): Context => {
-  const userService =
-    buildTestContainer().resolve<UserService>(USER_SERVICE_TOKEN);
-  return { userId, services: { userService } };
-};
+const contextFor = (userId: string | null): Context => ({
+  userId,
+  services: servicesFrom(buildTestContainer()),
+});
 
 describe("protectedProcedure", () => {
   it("rejects a caller with no user as UNAUTHORIZED", async () => {
@@ -31,7 +31,7 @@ describe("protectedProcedure", () => {
     const demoUser = userService.ensureDemoUser();
     const caller = createCaller({
       userId: demoUser.id,
-      services: { userService },
+      services: servicesFrom(container),
     });
 
     const me = await caller.auth.me();
