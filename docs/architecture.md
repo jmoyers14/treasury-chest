@@ -141,8 +141,10 @@ packages/
 
 - Each service, repository and port is an **interface plus an `Impl`**, so
   callers depend on the interface and the `Impl` is free to change behind it.
-  Services and repositories put the two in separate files in their own
-  folder (rule 4 under Services).
+  Each one puts the two in separate files in its own folder (rule 4 under
+  Services): `data-access/Transaction/{Transaction,TransactionImpl}.ts`,
+  `integrations/Clock/{Clock,SystemClock}.ts`. A port's adapter is named for
+  what it talks to (`SystemClock`, `TreasuryXmlSource`), not `Impl`.
 - Tokens live in a `tokens.ts` next to each layer, separate from registration.
 - Registration lives in the composition root, `packages/api/src/container.ts`,
   in a child container.
