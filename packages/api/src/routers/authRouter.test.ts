@@ -202,6 +202,32 @@ describe("auth.login", () => {
   });
 });
 
+describe("session cookie name", () => {
+  it("the server sets and reads the session cookie under the name it is given", async () => {
+    const server = await buildServer({
+      container: buildDemoContainer(),
+      isSecureCookie: false,
+      logger: false,
+      sessionCookieName: "session-3100",
+    });
+
+    const loginResponse = await login(server, DEMO);
+    const cookie = loginResponse.cookies.find(
+      ({ name }) => name === "session-3100",
+    );
+    const meResponse = await server.inject({
+      method: "GET",
+      url: "/trpc/auth.me",
+      cookies: { "session-3100": cookie?.value ?? "" },
+    });
+
+    expect(cookie).toBeDefined();
+    expect(JSON.parse(meResponse.body).result.data).toEqual({
+      email: DEMO.email,
+    });
+  });
+});
+
 describe("protected procedures", () => {
   it("are UNAUTHORIZED with no session cookie", async () => {
     const server = await serverFor(buildDemoContainer());

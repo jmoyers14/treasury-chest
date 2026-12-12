@@ -12,6 +12,8 @@ export interface ServerOptions {
   container: DependencyContainer;
   isSecureCookie: boolean;
   logger: boolean;
+  /** Defaults to `session`. */
+  sessionCookieName?: string;
 }
 
 /** Builds the HTTP server without listening, so tests can drive it with inject(). */
@@ -19,6 +21,7 @@ export const buildServer = async ({
   container,
   isSecureCookie,
   logger,
+  sessionCookieName,
 }: ServerOptions): Promise<FastifyInstance> => {
   const server = Fastify({ logger });
 
@@ -27,7 +30,11 @@ export const buildServer = async ({
 
   const trpcOptions: FastifyTRPCPluginOptions<AppRouter>["trpcOptions"] = {
     router: appRouter,
-    createContext: createContextFactory({ container, isSecureCookie }),
+    createContext: createContextFactory({
+      container,
+      isSecureCookie,
+      sessionCookieName,
+    }),
     // Client errors (bad input, a stale quote, no session) are expected and
     // go unlogged. A Treasury outage is logged once here: ingestion leaves
     // logging to its callers, and curves.refresh only returns the error.
