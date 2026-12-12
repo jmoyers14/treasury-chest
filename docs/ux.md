@@ -54,6 +54,14 @@ arrive with that chunk.
   the button, and editing either field clears it.
 - Enter in either field submits.
 
+**Auth states** (no router: the app picks Sign in or the Desk from `auth.me`):
+
+- On load, while `auth.me` is pending, the page is blank `bg-app`: no spinner
+  and no flash of Sign in. No user → Sign in; a user → the Desk.
+- `UNAUTHORIZED` from any call (the 8h session expired) goes to Sign in.
+- **Sign out** calls `auth.logout`, clears the TanStack Query cache, and goes to
+  Sign in.
+
 ## Desk
 
 ```
