@@ -162,8 +162,9 @@ narrow screens (min width 760px).
 | Status | chip (below) | left |
 | (no header text; screen-reader label "Compare") | **View curve** / **Hide curve** link button | right |
 
-- A newly placed order is inserted at the top and its row is tinted `selected`
-  for ~2.5 s.
+- Rows are keyed by the order's `id`. A newly placed order appears at the top
+  when `orders.list` refetches; the row whose `id` matches the order
+  `orders.place` returned is tinted `selected` for ~2.5 s.
 - 1px `divider` lines between rows, none under the last.
 
 **View curve** (stretch, build-order step 7): overlays the curve that priced
@@ -176,8 +177,8 @@ year overlays and their checkboxes, and shows a strip above the chart:
 
 The delta is signed bps (`+3 bps`, `−4 bps`, `±0 bps`) in `up` or `down` color
 (it describes the curve's move, not a gain or loss). If today has no yield for
-that term it reads "no yield today". Its row is tinted `primary-50` while
-shown. **Hide curve** or **Back to overlays** returns to normal. The order's
+that term it reads "no yield today". Its row (tracked by `id`) is tinted
+`primary-50` while shown. **Hide curve** or **Back to overlays** returns to normal. The order's
 curve comes from `curves.bySnapshotId({ snapshotId })`, a query the stretch
 chunk adds (`curves.onOrBefore` can't stand in for it: a revised day has more
 than one snapshot with the same `asOf`). `orders.list` rows therefore carry
@@ -206,9 +207,14 @@ than one snapshot with the same `asOf`). `orders.list` rows therefore carry
 
 When `orders.place` returns `CONFLICT`, the latest curve comes back in `data`:
 
-1. The chart and title switch to that curve at once ("as of Dec 12, 2026
-   close"), and the ticket's yield and interest recompute on it.
-2. In place of **Place order**, the ticket shows a panel (`pending-soft`
+1. The client writes `data.curve` into the `curves.latest` query cache, so the
+   chart, title ("as of Dec 12, 2026 close"), y-axis domain and the ticket's
+   yield and interest all recompute from one source at once.
+2. If the new curve has no yield for the selected term (a revision dropped
+   it), there is no panel: the ticket shows the 422 line, "No published yield
+   for 1.5M on this date.", and Place order is disabled, as for any missing
+   term.
+3. Otherwise, in place of **Place order**, the ticket shows a panel (`pending-soft`
    background, `pending-ink` text, 6px radius):
 
 ```
@@ -220,9 +226,12 @@ When `orders.place` returns `CONFLICT`, the latest curve comes back in `data`:
 └──────────────────────────────────────────────┘
 ```
 
-3. **Confirm at 4.41%** resubmits against the new `snapshotId` with a new
+4. **Confirm at 4.41%** resubmits against the new `snapshotId` with a new
    idempotency key, through the normal pending and success states.
    **Cancel** closes the panel and leaves the form on the new curve.
+5. Editing the term or amount while the panel is open closes it and brings
+   **Place order** back, priced on the new curve. The next submit gets a new
+   key.
 
 Inline, not a modal: the user keeps the order's term and amount in view while
 deciding, and it's one less component.
