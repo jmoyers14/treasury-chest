@@ -1,4 +1,9 @@
-import { randomBytes, randomUUID, scryptSync } from "node:crypto";
+import {
+  randomBytes,
+  randomUUID,
+  scryptSync,
+  timingSafeEqual,
+} from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import {
   TRANSACTION_TOKEN,
@@ -11,7 +16,8 @@ import type {
 } from "../../data-access/repositories/UserRepository/UserRepository.ts";
 import type { Clock } from "../../integrations/Clock/Clock.ts";
 import { CLOCK_TOKEN } from "../../integrations/tokens.ts";
-import type { UserService } from "./UserService.ts";
+import { InvalidCredentialsError } from "../errors.ts";
+import type { Credentials, UserService } from "./UserService.ts";
 
 const DEMO_EMAIL = "demo@modernfi.test";
 const DEMO_PASSWORD = "demo1234";
@@ -20,6 +26,10 @@ const HASH_BYTES = 64;
 
 @injectable()
 export class UserServiceImpl implements UserService {
+  // Checked against when the email is unknown, so that path costs one scrypt
+  // too and response time doesn't reveal which emails exist.
+  private readonly unknownUserHash = hashFor(randomUUID());
+
   constructor(
     @inject(TRANSACTION_TOKEN) private readonly transaction: Transaction,
     @inject(USER_REPOSITORY_TOKEN)
@@ -37,7 +47,7 @@ export class UserServiceImpl implements UserService {
       return this.userRepository.insert({
         id: randomUUID(),
         email: DEMO_EMAIL,
-        passwordHash: this.hashFor(DEMO_PASSWORD),
+        passwordHash: hashFor(DEMO_PASSWORD),
         createdAt: this.clock.now().toISOString(),
       });
     });
@@ -47,10 +57,36 @@ export class UserServiceImpl implements UserService {
     return this.userRepository.byId(userId);
   }
 
-  /** Stored as `scrypt$<saltB64>$<hashB64>`, so the login chunk can verify with timingSafeEqual. */
-  private hashFor(password: string): string {
-    const salt = randomBytes(SALT_BYTES);
-    const hash = scryptSync(password, salt, HASH_BYTES);
-    return `scrypt$${salt.toString("base64")}$${hash.toString("base64")}`;
+  login({ email, password }: Credentials): User {
+    const user = this.userRepository.byEmail(email);
+    const isMatch = isPasswordMatch(
+      password,
+      user?.passwordHash ?? this.unknownUserHash,
+    );
+    if (!user || !isMatch) {
+      throw new InvalidCredentialsError();
+    }
+    return user;
   }
 }
+
+/** Stored as `scrypt$<saltB64>$<hashB64>`. */
+const hashFor = (password: string): string => {
+  const salt = randomBytes(SALT_BYTES);
+  const hash = scryptSync(password, salt, HASH_BYTES);
+  return `scrypt$${salt.toString("base64")}$${hash.toString("base64")}`;
+};
+
+const isPasswordMatch = (password: string, storedHash: string): boolean => {
+  const [scheme, saltB64, hashB64] = storedHash.split("$");
+  if (scheme !== "scrypt" || !saltB64 || !hashB64) {
+    return false;
+  }
+  const expected = Buffer.from(hashB64, "base64");
+  const actual = scryptSync(
+    password,
+    Buffer.from(saltB64, "base64"),
+    expected.length,
+  );
+  return timingSafeEqual(actual, expected);
+};
