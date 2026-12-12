@@ -8,7 +8,7 @@ import { serverConfigFor } from "./config.ts";
 import { createContextFactory } from "./createContext.ts";
 import { type AppRouter, appRouter } from "./router.ts";
 import { USER_SERVICE_TOKEN } from "./services/tokens.ts";
-import type { UserService } from "./services/UserService.ts";
+import type { UserService } from "./services/UserService/UserService.ts";
 
 const main = async (): Promise<void> => {
   const { databasePath, port } = serverConfigFor(process.env);

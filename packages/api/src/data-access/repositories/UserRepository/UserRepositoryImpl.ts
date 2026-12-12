@@ -1,19 +1,7 @@
 import { inject, injectable } from "tsyringe";
-import type { Database } from "./Database.ts";
-import { DATABASE_TOKEN } from "./tokens.ts";
-
-export interface User {
-  id: string;
-  email: string;
-  passwordHash: string;
-  createdAt: string;
-}
-
-export interface UserRepository {
-  byId(id: string): User | null;
-  byEmail(email: string): User | null;
-  insert(user: User): User;
-}
+import type { Database } from "../../Database.ts";
+import { DATABASE_TOKEN } from "../../tokens.ts";
+import type { User, UserRepository } from "./UserRepository.ts";
 
 interface UserRow {
   id: string;

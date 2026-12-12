@@ -3,21 +3,20 @@ import { inject, injectable } from "tsyringe";
 import {
   TRANSACTION_TOKEN,
   USER_REPOSITORY_TOKEN,
-} from "../data-access/tokens.ts";
-import type { Transaction } from "../data-access/Transaction.ts";
-import type { User, UserRepository } from "../data-access/UserRepository.ts";
-import type { Clock } from "../integrations/Clock.ts";
-import { CLOCK_TOKEN } from "../integrations/tokens.ts";
+} from "../../data-access/tokens.ts";
+import type { Transaction } from "../../data-access/Transaction.ts";
+import type {
+  User,
+  UserRepository,
+} from "../../data-access/repositories/UserRepository/UserRepository.ts";
+import type { Clock } from "../../integrations/Clock.ts";
+import { CLOCK_TOKEN } from "../../integrations/tokens.ts";
+import type { UserService } from "./UserService.ts";
 
 const DEMO_EMAIL = "demo@modernfi.test";
 const DEMO_PASSWORD = "demo1234";
 const SALT_BYTES = 16;
 const HASH_BYTES = 64;
-
-export interface UserService {
-  ensureDemoUser(): User;
-  byId(userId: string): User | null;
-}
 
 @injectable()
 export class UserServiceImpl implements UserService {

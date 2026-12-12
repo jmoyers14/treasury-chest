@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DATABASE_TOKEN } from "../data-access/tokens.ts";
-import type { Database } from "../data-access/Database.ts";
-import { buildTestContainer, TEST_NOW } from "../testing/testContainer.ts";
-import { USER_SERVICE_TOKEN } from "./tokens.ts";
+import { DATABASE_TOKEN } from "../../data-access/tokens.ts";
+import type { Database } from "../../data-access/Database.ts";
+import { buildTestContainer, TEST_NOW } from "../../testing/testContainer.ts";
+import { USER_SERVICE_TOKEN } from "../tokens.ts";
 import type { UserService } from "./UserService.ts";
 
 interface Count {

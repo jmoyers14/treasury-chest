@@ -3,7 +3,7 @@ import type { FastifyRequest } from "fastify";
 import type { DependencyContainer } from "tsyringe";
 import type { Context } from "./context.ts";
 import { USER_SERVICE_TOKEN } from "./services/tokens.ts";
-import type { UserService } from "./services/UserService.ts";
+import type { UserService } from "./services/UserService/UserService.ts";
 
 export interface ContextOptions {
   container: DependencyContainer;

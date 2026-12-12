@@ -11,11 +11,11 @@ import {
   USER_REPOSITORY_TOKEN,
 } from "./data-access/tokens.ts";
 import { TransactionImpl } from "./data-access/Transaction.ts";
-import { UserRepositoryImpl } from "./data-access/UserRepository.ts";
+import { UserRepositoryImpl } from "./data-access/repositories/UserRepository/UserRepositoryImpl.ts";
 import { SystemClock } from "./integrations/Clock.ts";
 import { CLOCK_TOKEN } from "./integrations/tokens.ts";
 import { USER_SERVICE_TOKEN } from "./services/tokens.ts";
-import { UserServiceImpl } from "./services/UserService.ts";
+import { UserServiceImpl } from "./services/UserService/UserServiceImpl.ts";
 
 export interface ContainerOptions {
   databasePath: string;
