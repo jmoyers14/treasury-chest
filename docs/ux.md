@@ -218,7 +218,7 @@ than one snapshot with the same `asOf`). `orders.list` rows therefore carry
 
 ### The 409 confirm
 
-When `orders.place` returns `CONFLICT`, the latest curve comes back in `data`:
+When `orders.place` returns `CONFLICT`, the latest curve comes back in `data.curve`:
 
 1. The client writes `data.curve` into the `curves.latest` query cache, so the
    chart, title ("as of Dec 12, 2026 close"), y-axis domain and the ticket's
