@@ -124,7 +124,7 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
 │ │ Click a term on the curve to use it in your order. │ not a quote.          │ │
 │ └────────────────────────────────────────────────────┘ │ [    Place order    ] │ │
 │                                                        └───────────────────────┘ │
-│ ┌ Order history ─────────────────────────── Recorded, not executed. Newest first. ┐│
+│ ┌ Order history ──────────────────────────────────────────────────────────────── ┐│
 │ │ Submitted        Term       Amount   Yield  Est. interest  Curve date  Status     ││
 │ │ Dec 12, 9:14 AM  6M    $10,000,000   4.12%     $206,000      Dec 11  [Submitted] View curve ││
 │ │ Dec 11, 2:31 PM  2Y    $25,000,000   3.80%   $1,900,000      Dec 10  [Submitted] View curve ││
@@ -214,8 +214,8 @@ per `architecture.md` § Order flow.
 
 ### Order history
 
-Card titled "Order history" (h2) with muted "Recorded, not executed. Newest
-first." on the right. A plain `<table>`, scrolling sideways inside the card on
+Card titled "Order history" (h2), with no subtitle; orders are listed newest
+first. A plain `<table>`, scrolling sideways inside the card on
 narrow screens (min width 760px).
 
 | Column | Content | Align |
@@ -336,7 +336,6 @@ Exact strings, matching `architecture.md`:
 | No curve, ticket | Order entry opens once rates load. |
 | Treasury down | Couldn't reach the US Treasury feed / There are no rates stored yet, and the first load needs an internet connection. Check your connection and try again. / Retry / Retrying… |
 | Curve API down | Couldn't load the latest curve / The server didn't answer. Check that it's running and try again. / Retry / Retrying… |
-| History subtitle | Recorded, not executed. Newest first. |
 | History empty | No orders yet. Pick a term on the curve and place your first order. |
 | History failed | Couldn't load your orders. / Retry |
 | Overlay missing | No stored curve for {1 year ago}. |

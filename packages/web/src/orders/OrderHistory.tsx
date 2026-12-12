@@ -37,12 +37,9 @@ export const OrderHistory = ({ highlightedOrderId }: OrderHistoryProps) => {
 
   return (
     <section className="rounded-card border border-line bg-card px-2 pt-5 pb-2">
-      <div className="flex items-baseline justify-between gap-3 px-3 pb-3">
-        <h2 className="text-base font-semibold text-heading">Order history</h2>
-        <span className="text-xs text-muted">
-          Recorded, not executed. Newest first.
-        </span>
-      </div>
+      <h2 className="px-3 pb-3 text-base font-semibold text-heading">
+        Order history
+      </h2>
 
       {orders.isPending && (
         <div className="flex flex-col gap-2.5 px-3 pt-2 pb-3" aria-hidden>
