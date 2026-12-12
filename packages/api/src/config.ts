@@ -1,0 +1,23 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Worked out from this file, never from cwd: `npm run dev` starts in
+// packages/api while scripts start at the root, and a cwd-relative path would
+// quietly create a second database.
+const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+const DEFAULT_DATABASE_PATH = "data/app.db";
+const DEFAULT_PORT = 3000;
+
+export interface ServerConfig {
+  databasePath: string;
+  port: number;
+}
+
+/** `DATABASE_PATH` overrides the default; a relative override is read from the repo root too. */
+export const databasePathFor = (env: NodeJS.ProcessEnv): string =>
+  path.resolve(REPO_ROOT, env.DATABASE_PATH || DEFAULT_DATABASE_PATH);
+
+export const serverConfigFor = (env: NodeJS.ProcessEnv): ServerConfig => ({
+  databasePath: databasePathFor(env),
+  port: env.PORT ? Number(env.PORT) : DEFAULT_PORT,
+});
