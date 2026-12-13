@@ -32,20 +32,20 @@ The app opens on Sign in; a signed-in reload goes straight to the Desk.
 ## Sign in
 
 ```
-                    [🏛] Treasury Chest
-           ┌──────────────────────────────────┐
-           │ Sign in                          │
-           │ Liquidity desk: indicative       │
-           │ Treasury yields and orders.      │
-           │ Email     [                    ] │
-           │ Password  [                    ] │
-           │ ⓘ Invalid email or password      │  ← only after a failed try
-           │ [            Sign in           ] │
-           └──────────────────────────────────┘
-           ┌──────────────────────────────────┐
-           │ Demo account                     │
-           │ demo@modernfi.test · demo1234    │  [Use demo]
-           └──────────────────────────────────┘
+                       [🏛] Treasury Chest
+           ┌────────────────────────────────────────┐
+           │ Sign in                                │
+           │ Liquidity desk: indicative             │
+           │ Treasury yields and orders.            │
+           │ Email     [                          ] │
+           │ Password  [                          ] │
+           │ ⓘ Invalid email or password            │  ← only after a failed try
+           │ [               Sign in              ] │
+           └────────────────────────────────────────┘
+           ┌────────────────────────────────────────┐
+           │ Demo account                           │
+           │ demo@modernfi.test · chest-ledger-4417 │  [Use demo]
+           └────────────────────────────────────────┘
 ```
 
 - Centered column, 380px max, on `bg-app`.

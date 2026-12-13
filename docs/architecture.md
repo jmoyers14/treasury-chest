@@ -558,8 +558,10 @@ under Assumptions.
 ## Auth and the user seam
 
 On startup, `authService.ensureDemoUser()` looks up `demo@modernfi.test` by
-email and creates it (password `demo1234`) if it's missing, so the demo
-account can always sign in. The tRPC context resolves `ctx.userId` in **one
+email and creates it (password `chest-ledger-4417`) if it's missing. If it
+exists but its stored hash doesn't verify that password (a database made with
+an older demo password), it resets the hash and keeps the user's id, so its
+orders stay with it. Either way the demo account can always sign in. The tRPC context resolves `ctx.userId` in **one
 function**, `resolveUserId(req)`, which reads the session cookie and calls
 `authService.userIdFor(token)`. That returns the user id, or `null` for an
 expired or tampered token or a user that no longer exists (deleting
