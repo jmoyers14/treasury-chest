@@ -27,7 +27,7 @@ import {
 } from "./AuthService.ts";
 
 const DEMO_EMAIL = "demo@modernfi.test";
-const DEMO_PASSWORD = "demo1234";
+const DEMO_PASSWORD = "chest-ledger-4417";
 const SALT_BYTES = 16;
 const HASH_BYTES = 64;
 const JWT_ALGORITHM = "HS256";
@@ -50,19 +50,29 @@ export class AuthServiceImpl implements AuthService {
     this.unknownUserHash = this.hashFor(randomUUID());
   }
 
-  /** Creates the demo user on first run and returns it; later runs return the existing one. */
+  /**
+   * Creates the demo user on first run and returns it. Later runs return the
+   * existing one, resetting its password to DEMO_PASSWORD if the stored hash
+   * no longer matches, so a database made with an older demo password still
+   * signs in. The id is kept, so the demo user's orders stay with it.
+   */
   ensureDemoUser(): User {
     return this.transaction.run(() => {
       const existing = this.userRepository.byEmail(DEMO_EMAIL);
-      if (existing) {
+      if (!existing) {
+        return this.userRepository.insert({
+          id: randomUUID(),
+          email: DEMO_EMAIL,
+          passwordHash: this.hashFor(DEMO_PASSWORD),
+          createdAt: this.clock.now().toISOString(),
+        });
+      }
+      if (this.isPasswordMatch(DEMO_PASSWORD, existing.passwordHash)) {
         return existing;
       }
-      return this.userRepository.insert({
-        id: randomUUID(),
-        email: DEMO_EMAIL,
-        passwordHash: this.hashFor(DEMO_PASSWORD),
-        createdAt: this.clock.now().toISOString(),
-      });
+      const passwordHash = this.hashFor(DEMO_PASSWORD);
+      this.userRepository.updatePasswordHash(existing.id, passwordHash);
+      return { ...existing, passwordHash };
     });
   }
 

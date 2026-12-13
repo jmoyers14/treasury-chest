@@ -19,7 +19,7 @@ import { CURVE_SOURCE_TOKEN } from "../integrations/tokens.ts";
 import { FixtureCurveSource } from "../testing/FixtureCurveSource.ts";
 import { buildTestContainer } from "../testing/testContainer.ts";
 
-const DEMO = { email: "demo@modernfi.test", password: "demo1234" };
+const DEMO = { email: "demo@modernfi.test", password: "chest-ledger-4417" };
 
 interface TrpcErrorBody {
   error: {

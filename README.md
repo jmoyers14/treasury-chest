@@ -17,7 +17,7 @@ npm run dev
 ```
 
 Open http://localhost:5173 and click **Use demo** on the Sign in screen (it
-fills `demo@modernfi.test` / `demo1234`), then **Sign in**. Or use **Create an
+fills `demo@modernfi.test` / `chest-ledger-4417`), then **Sign in**. Or use **Create an
 account** to make your own.
 
 - **The first run needs internet.** After it starts, the API fetches the

@@ -7,7 +7,7 @@ import type { AuthService } from "../services/AuthService/AuthService.ts";
 import { AUTH_SERVICE_TOKEN } from "../services/tokens.ts";
 import { buildTestContainer } from "../testing/testContainer.ts";
 
-const DEMO = { email: "demo@modernfi.test", password: "demo1234" };
+const DEMO = { email: "demo@modernfi.test", password: "chest-ledger-4417" };
 const NEW_USER = { email: "new.user@example.test", password: "correct-horse" };
 
 interface TrpcErrorBody {

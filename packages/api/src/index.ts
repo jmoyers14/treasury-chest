@@ -14,7 +14,7 @@ const main = async (): Promise<void> => {
     serverConfigFor(process.env);
   const sessionSecret = jwtSecret ?? randomBytes(32).toString("base64");
   const container = buildContainer({ databasePath, sessionSecret });
-  // So demo@modernfi.test / demo1234 can always sign in.
+  // So demo@modernfi.test / chest-ledger-4417 can always sign in.
   container.resolve<AuthService>(AUTH_SERVICE_TOKEN).ensureDemoUser();
 
   const server = await buildServer({

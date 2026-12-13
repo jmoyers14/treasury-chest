@@ -9,4 +9,5 @@ export interface UserRepository {
   byId(id: string): User | null;
   byEmail(email: string): User | null;
   insert(user: User): User;
+  updatePasswordHash(userId: string, passwordHash: string): void;
 }

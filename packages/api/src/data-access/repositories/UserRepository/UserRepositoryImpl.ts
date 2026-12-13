@@ -37,6 +37,12 @@ export class UserRepositoryImpl implements UserRepository {
     return user;
   }
 
+  updatePasswordHash(userId: string, passwordHash: string): void {
+    this.db
+      .prepare("UPDATE users SET password_hash = ? WHERE id = ?")
+      .run(passwordHash, userId);
+  }
+
   private buildUser(row: UserRow): User {
     return {
       id: row.id,
