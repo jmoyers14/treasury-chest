@@ -171,12 +171,17 @@ export const OrderTicket = ({
         </div>
       </form>
 
-      <TicketLine
-        isLocked={isLocked}
-        isOverMax={isOverMax}
-        missingYieldTerm={curve && yieldBps === null ? term : null}
-        outcome={outcome}
-      />
+      {/* Always laid out, tall enough for the longest message on two lines,
+          so a message appearing or clearing never changes the ticket's
+          height, and with it the curve card's. */}
+      <div className="min-h-10">
+        <TicketLine
+          isLocked={isLocked}
+          isOverMax={isOverMax}
+          missingYieldTerm={curve && yieldBps === null ? term : null}
+          outcome={outcome}
+        />
+      </div>
     </section>
   );
 };
