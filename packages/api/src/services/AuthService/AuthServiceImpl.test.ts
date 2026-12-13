@@ -9,7 +9,7 @@ import { EmailTakenError, InvalidCredentialsError } from "../errors.ts";
 import { AUTH_SERVICE_TOKEN } from "../tokens.ts";
 import type { AuthService } from "./AuthService.ts";
 
-const DEMO = { email: "demo@modernfi.test", password: "demo1234" };
+const DEMO = { email: "demo@modernfi.test", password: "chest-ledger-4417" };
 const NEW_USER = { email: "new.user@example.test", password: "correct-horse" };
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -66,6 +66,24 @@ describe("AuthService.ensureDemoUser", () => {
       /^scrypt\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/,
     );
     expect(user.passwordHash).not.toContain(DEMO.password);
+  });
+
+  it("resets a demo user stored with another password, keeping its id", async () => {
+    const container = buildTestContainer();
+    const authService = authServiceIn(container);
+    const { id } = authService.ensureDemoUser();
+    const { user: other } = await authService.register(NEW_USER);
+    // Like a database created when the demo password was different.
+    container
+      .resolve<Database>(DATABASE_TOKEN)
+      .prepare("UPDATE users SET password_hash = ? WHERE id = ?")
+      .run(other.passwordHash, id);
+
+    const reset = authService.ensureDemoUser();
+    const { user: loggedIn } = await authService.login(DEMO);
+
+    expect(reset.id).toBe(id);
+    expect(loggedIn.id).toBe(id);
   });
 });
 

@@ -11,7 +11,7 @@ import { CreateAccountForm } from "./CreateAccountForm.tsx";
 import { isUnauthorized, queryClient, trpc } from "./trpc.ts";
 
 const DEMO_EMAIL = "demo@modernfi.test";
-const DEMO_PASSWORD = "demo1234";
+const DEMO_PASSWORD = "chest-ledger-4417";
 
 type Mode = "signIn" | "createAccount";
 
