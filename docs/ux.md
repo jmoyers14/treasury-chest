@@ -207,7 +207,9 @@ Title "New order" (h2, 16px/600). Top to bottom:
    amount is over $10B, the term has no yield, or a submit is pending. While
    pending it reads "Placing order…".
 5. One message line under the button (see States). Changing the term or amount
-   clears it.
+   clears it. Its space is always reserved (room for two lines of 13px text)
+   even when empty, so a message appearing or clearing never changes the
+   ticket's height, and the curve card beside it never shifts.
 
 The ticket sends the `snapshotId` of the curve on screen and an idempotency key
 per `architecture.md` § Order flow.
