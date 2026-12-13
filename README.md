@@ -4,7 +4,7 @@ A tool for a bank's liquidity desk. It shows today's US Treasury yield curve,
 lets you place an order for a term and amount priced off that curve, and lists
 your past orders. Orders are recorded, not executed.
 
-Demo video: <link>
+Demo video: https://www.youtube.com/watch?v=sWbFqhMWTa4
 
 ## Quick start
 
